@@ -78,7 +78,7 @@ struct Instrument: View {
   private var readout: String {
     switch lab {
     case .train:
-      let dt = Event(1, 0).boosted(s.trainFrame ? s.beta : 0).t * 2
+      let dt = TrainLightning(speed: s.beta).strikeDifference(trainFrame: s.trainFrame)
       return "Frame time  " + number(time) + " yr     Front − rear strike  " + number(dt) + " yr"
     case .cloud:
       let shape = Field.cloud(radius: s.radius * 1000, seconds: seconds)
@@ -110,8 +110,7 @@ struct Instrument: View {
     }
   }
   private func drawTrain(_ p: Plot) {
-    let beta = s.trainFrame ? s.beta : 0
-    let events = [-1.0, 1.0].map { Event($0, 0).boosted(beta) }
+    let model = TrainLightning(speed: s.beta)
     let v = s.trainFrame ? 0 : s.beta
     let x: (Double) -> Double = { 0.23 + $0 * 0.041 }
     let X: (Double) -> Double = { 0.75 + $0 * 0.049 }
@@ -127,8 +126,8 @@ struct Instrument: View {
     p.dot(left + 0.005, 0.565, aqua, 2)
     p.dot(right - 0.005, 0.565, aqua, 2)
     p.dot(x(observer), 0.50, aqua)
-    for e in events {
-      let marker = x(e.x - beta * (time - e.t))
+    for bolt in TrainLightning.Bolt.allCases {
+      let marker = x(model.station(bolt, at: time, trainFrame: s.trainFrame))
       if marker > 0.02 && marker < 0.48 {
         p.line([(marker, 0.59), (marker, 0.64)], amber)
       }
@@ -136,13 +135,15 @@ struct Instrument: View {
     p.line([(X(-4.5), Y(0)), (X(4.5), Y(0))], .gray)
     p.line([(X(0), Y(-2)), (X(0), Y(6))], .gray)
     p.line([(X(-2 * v), Y(-2)), (X(6 * v), Y(6))], aqua)
-    for (i, e) in events.enumerated() {
-      let direction = i == 0 ? 1.0 : -1.0
-      let received = (e.x - direction * e.t) / (v - direction)
-      p.line([(X(e.x), Y(e.t)), (X(v * received), Y(received))], amber)
-      p.dot(X(e.x), Y(e.t), amber)
-      p.dot(X(v * received), Y(received), aqua)
-      if time >= e.t && time <= received { p.dot(x(e.x + direction * (time - e.t)), 0.58, amber) }
+    for bolt in TrainLightning.Bolt.allCases {
+      let strike = model.strike(bolt, trainFrame: s.trainFrame)
+      let arrival = model.reception(bolt, trainFrame: s.trainFrame)
+      p.line([(X(strike.x), Y(strike.t)), (X(arrival.x), Y(arrival.t))], amber)
+      p.dot(X(strike.x), Y(strike.t), amber)
+      p.dot(X(arrival.x), Y(arrival.t), aqua)
+      if let pulse = model.lightPosition(bolt, at: time, trainFrame: s.trainFrame) {
+        p.dot(x(pulse), 0.58, amber)
+      }
     }
     p.line([(0.52, Y(time)), (0.98, Y(time))], .white.opacity(0.55))
     p.label("●  train observer", 0.04, 0.91, aqua)

@@ -1,4 +1,5 @@
 import AppKit
+import RelativityPhysics
 import SwiftUI
 
 enum Origin: String, CaseIterable {
@@ -9,6 +10,9 @@ enum Origin: String, CaseIterable {
 
 struct OriginsReader: View {
   @Binding var topic: Origin
+  let measuredTrainSpeed: Double
+  let measuredCabinTime: Double
+  let measuredCabinFreeFall: Bool
   let explore: (Lab) -> Void
 
   var body: some View {
@@ -41,7 +45,21 @@ struct OriginsReader: View {
             source(
               "Relativity: The Special and the General Theory · §§8–9",
               "Einstein_Penrose_Geroch_Relativity")
-            experiment(.train)
+            VStack(alignment: .leading, spacing: 8) {
+              Text("Strike times in the train frame").font(.headline)
+              Text("Chapter example · 0.60c · front strike 1.50 yr earlier")
+              if measuredTrainSpeed >= 0 {
+                let delta = abs(
+                  TrainLightning(speed: measuredTrainSpeed).strikeDifference(trainFrame: true))
+                let result =
+                  delta > 0
+                  ? "front strike " + number(delta) + " yr earlier" : "simultaneous strikes"
+                Text("Your measurement · " + number(measuredTrainSpeed) + "c · " + result)
+                  .foregroundStyle(aqua)
+              }
+              Button("Expand train experiment") { explore(.train) }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+              .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
           case .gravity:
             heading("What can you measure inside a falling cabin?")
             Text(
@@ -60,7 +78,20 @@ struct OriginsReader: View {
             source(
               "The Foundation of the General Theory of Relativity · §§2–4, 12–13",
               "1916- The Foundation of the General Theory of Relativity (Einstein)")
-            experiment(.cloud)
+            VStack(alignment: .leading, spacing: 8) {
+              Text("Compare the bead separations").font(.headline)
+              Text(
+                cabinReading("Chapter example", freeFall: true, seconds: FallingCabin.exampleTime))
+              if measuredCabinTime >= 0 {
+                Text(
+                  cabinReading(
+                    "Your measurement", freeFall: measuredCabinFreeFall,
+                    seconds: measuredCabinTime)
+                ).foregroundStyle(aqua)
+              }
+              Button("Expand falling cabin") { explore(.cloud) }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+              .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
           case .geometry:
             heading("Which geometry describes the Sun’s exterior?")
             Text(
@@ -93,6 +124,13 @@ struct OriginsReader: View {
       }.id(topic)
     }.padding(28).frame(maxWidth: .infinity, alignment: .leading)
   }
+  private func cabinReading(_ label: String, freeFall: Bool, seconds: Double) -> String {
+    let sample = FallingCabin(freeFall: freeFall).sample(at: seconds)
+    return label + " · " + (freeFall ? "Free fall" : "Supported") + " · " + number(seconds) + " s"
+      + "\nRadial " + number(sample.radial, 4) + " m · Sideways " + number(sample.transverse, 4)
+      + " m"
+  }
+
   private func heading(_ text: String) -> some View {
     Text(text).font(.system(.title2, design: .serif)).padding(.top, 6).accessibilityAddTraits(
       .isHeader)
@@ -103,9 +141,15 @@ struct OriginsReader: View {
   }
   private func source(_ title: String, _ name: String) -> some View {
     Group {
-      if let url = Bundle.main.url(forResource: name, withExtension: "pdf", subdirectory: "References") {
-        Button { NSWorkspace.shared.open(url) } label: { Label(title, systemImage: "doc.text") }
-          .buttonStyle(.link)
+      if let url = Bundle.main.url(
+        forResource: name, withExtension: "pdf", subdirectory: "References")
+      {
+        Button {
+          NSWorkspace.shared.open(url)
+        } label: {
+          Label(title, systemImage: "doc.text")
+        }
+        .buttonStyle(.link)
       } else {
         Label(title, systemImage: "book.closed").foregroundStyle(.secondary)
       }

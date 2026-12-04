@@ -1,8 +1,42 @@
 import XCTest
 
 final class LabUITests: XCTestCase {
+  func testEclipseMeasurementRoundTrip() {
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-recentExperiment", "Light bending",
+    ]
+    app.launch()
+    app.buttons["2 solar radii"].click()
+    let measurement = app.staticTexts["0.88″"]
+    XCTAssertTrue(measurement.waitForExistence(timeout: 5))
+    let geometry = app.radioButtons["Geometry"]
+    let otherView = (geometry.value as? Int == 1) ? app.radioButtons["Observe"] : geometry
+    otherView.click()
+    XCTAssertTrue(measurement.waitForExistence(timeout: 5))
+    app.buttons["All experiments"].click()
+    app.buttons["Explanation"].click()
+    let jump = app.buttons["Light-bending figure"]
+    XCTAssertTrue(jump.waitForExistence(timeout: 10))
+    jump.click()
+    let figure = app.links["Expand solar deflection"]
+    guard figure.waitForExistence(timeout: 5) else {
+      return XCTFail("Missing solar deflection figure")
+    }
+    figure.click()
+    app.buttons["2 solar radii"].click()
+    app.typeKey(.escape, modifierFlags: [])
+    XCTAssertTrue(jump.waitForExistence(timeout: 5), "Esc must return to the reader")
+    XCTAssertTrue(
+      app.staticTexts.matching(
+        NSPredicate(
+          format: "label CONTAINS %@ OR value CONTAINS %@", "Your measurement · 2.00",
+          "Your measurement · 2.00")
+      ).firstMatch.waitForExistence(timeout: 5))
+  }
   func testOriginsChapters() {
     let app = XCUIApplication()
+    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
     for (topic, title) in [
       ("Comparing clocks", "How can two observers compare measurements?"),
@@ -11,13 +45,14 @@ final class LabUITests: XCTestCase {
     ] {
       app.buttons["Origins and Derivations"].click()
       app.radioButtons[topic].click()
-      XCTAssertTrue(app.staticTexts[title].exists)
+      XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3))
       app.buttons["Lightning and the train"].click()
       XCTAssertTrue(app.buttons["Step"].exists)
     }
   }
   func testExplanationReader() {
     let app = XCUIApplication()
+    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
     app.buttons["Explanation"].click()
     let part = app.links["Part III: High School Level"].firstMatch
@@ -29,6 +64,7 @@ final class LabUITests: XCTestCase {
   }
   func testAtlas() {
     let app = XCUIApplication()
+    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
     app.buttons["Explore concepts"].click()
     for title in [
@@ -41,12 +77,13 @@ final class LabUITests: XCTestCase {
     ] {
       app.popUpButtons.firstMatch.click()
       app.menuItems[title].click()
-      XCTAssertTrue(app.staticTexts[title].exists)
+      XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3))
       XCTAssertTrue(app.sliders.firstMatch.exists)
     }
   }
   func testStudio() {
     let app = XCUIApplication()
+    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
     app.buttons["Thought experiments"].click()
     app.radioButtons["Freely falling"].click()
@@ -63,6 +100,7 @@ final class LabUITests: XCTestCase {
   }
   func testExplore() {
     let app = XCUIApplication()
+    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
     for name in [
       "Lightning and the train", "The falling laboratory", "Clocks at different heights",

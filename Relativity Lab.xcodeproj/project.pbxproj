@@ -10,19 +10,27 @@
 		18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4475FA53581631C5082DD49B /* ExplanationReader.swift */; };
 		2EDD26E93C98B1AAAE7749DB /* PhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */; };
 		3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D61767E6F74DE9BF333AA0D /* Instrument.swift */; };
+		35557CB710AA079DE8ECCF43 /* Eclipse.png in Resources */ = {isa = PBXBuildFile; fileRef = 32E80AA56491C083C6497180 /* Eclipse.png */; };
+		44FE6D413E4EB172499C5F28 /* ImmersiveExperiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171063A053542BA96C981265 /* ImmersiveExperiment.swift */; };
 		6AB947C2DEBBA400DBD5DB54 /* Explanation.html in Resources */ = {isa = PBXBuildFile; fileRef = 38102A49802D24B6893152F9 /* Explanation.html */; };
+		709071EB7422C6A5D38B1F58 /* RelativityLabIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = EB5E01F7D29AA166B7D785A4 /* RelativityLabIcon.icns */; };
 		7753D680BCD1C9C3E71437D0 /* RelativityPhysics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; };
 		77B42A7134BE578D503C5D6A /* RelativityPhysics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; };
 		8B35612495C8F85D0E28C2B3 /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		99F296BDBD36EB343856F9ED /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE2766B3A12C5DCDA3235DB /* Studio.swift */; };
+		9C771EFD315711B11C08CD10 /* Embankment.png in Resources */ = {isa = PBXBuildFile; fileRef = 343604BA554B8E97D7279FD9 /* Embankment.png */; };
 		A2DADB832608335BEBFB113C /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AC74041DA59A5900A2F7DBA6 /* ImmersiveTrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */; };
 		AEE9BE18D725B55693E98CD8 /* LabUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */; };
 		BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9D2A535A9403ECAB9F2D45 /* Origins.swift */; };
 		C1000F0B814507EBDC55641C /* LabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBA499D0A5B041AEE021901 /* LabApp.swift */; };
 		C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF09667BCDFA34D0495EEDED /* Atlas.swift */; };
+		CC9BBA40E861A75158AD9ED0 /* Cabin.png in Resources */ = {isa = PBXBuildFile; fileRef = 0A1B66476A899F8332FBC826 /* Cabin.png */; };
+		D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */; };
 		DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
 		E8CA94D764D929B5592E43EB /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
 		F3BBECA942F2BA089BDE183E /* Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7736CD707D5D2F9BC40F57 /* Physics.swift */; };
+		F96406C80CE28D4FA692B4F5 /* ImmersiveCabin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,8 +83,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A1B66476A899F8332FBC826 /* Cabin.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Cabin.png; sourceTree = "<group>"; };
 		0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabUITests.swift; sourceTree = "<group>"; };
 		0D61767E6F74DE9BF333AA0D /* Instrument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Instrument.swift; sourceTree = "<group>"; };
+		171063A053542BA96C981265 /* ImmersiveExperiment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveExperiment.swift; sourceTree = "<group>"; };
+		32E80AA56491C083C6497180 /* Eclipse.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Eclipse.png; sourceTree = "<group>"; };
+		343604BA554B8E97D7279FD9 /* Embankment.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Embankment.png; sourceTree = "<group>"; };
 		36C8C47987D6CC895D4E34B8 /* LabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		38102A49802D24B6893152F9 /* Explanation.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = Explanation.html; sourceTree = "<group>"; };
 		3DBA499D0A5B041AEE021901 /* LabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabApp.swift; sourceTree = "<group>"; };
@@ -84,13 +96,17 @@
 		4117264D0375D63E53CA4C1C /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
 		4475FA53581631C5082DD49B /* ExplanationReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplanationReader.swift; sourceTree = "<group>"; };
 		5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RelativityPhysics.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveCabin.swift; sourceTree = "<group>"; };
 		62529D1B17656E01B1576CE5 /* PhysicsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhysicsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6E9D2A535A9403ECAB9F2D45 /* Origins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origins.swift; sourceTree = "<group>"; };
 		7F7736CD707D5D2F9BC40F57 /* Physics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Physics.swift; sourceTree = "<group>"; };
 		825132FF9A3D51ADC1837E61 /* References */ = {isa = PBXFileReference; lastKnownFileType = folder; path = References; sourceTree = SOURCE_ROOT; };
 		CFE2766B3A12C5DCDA3235DB /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Eclipse.swift; sourceTree = "<group>"; };
 		D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhysicsTests.swift; sourceTree = "<group>"; };
+		EB5E01F7D29AA166B7D785A4 /* RelativityLabIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = RelativityLabIcon.icns; sourceTree = "<group>"; };
 		EF09667BCDFA34D0495EEDED /* Atlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atlas.swift; sourceTree = "<group>"; };
+		F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveTrain.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -164,12 +180,20 @@
 			isa = PBXGroup;
 			children = (
 				EF09667BCDFA34D0495EEDED /* Atlas.swift */,
+				0A1B66476A899F8332FBC826 /* Cabin.png */,
 				4117264D0375D63E53CA4C1C /* Content.swift */,
+				32E80AA56491C083C6497180 /* Eclipse.png */,
+				D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */,
+				343604BA554B8E97D7279FD9 /* Embankment.png */,
 				38102A49802D24B6893152F9 /* Explanation.html */,
 				4475FA53581631C5082DD49B /* ExplanationReader.swift */,
+				60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */,
+				171063A053542BA96C981265 /* ImmersiveExperiment.swift */,
+				F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */,
 				0D61767E6F74DE9BF333AA0D /* Instrument.swift */,
 				3DBA499D0A5B041AEE021901 /* LabApp.swift */,
 				6E9D2A535A9403ECAB9F2D45 /* Origins.swift */,
+				EB5E01F7D29AA166B7D785A4 /* RelativityLabIcon.icns */,
 				CFE2766B3A12C5DCDA3235DB /* Studio.swift */,
 			);
 			path = App;
@@ -299,8 +323,12 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC9BBA40E861A75158AD9ED0 /* Cabin.png in Resources */,
+				35557CB710AA079DE8ECCF43 /* Eclipse.png in Resources */,
+				9C771EFD315711B11C08CD10 /* Embankment.png in Resources */,
 				6AB947C2DEBBA400DBD5DB54 /* Explanation.html in Resources */,
 				E8CA94D764D929B5592E43EB /* References in Resources */,
+				709071EB7422C6A5D38B1F58 /* RelativityLabIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -329,7 +357,11 @@
 			files = (
 				C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */,
 				DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */,
+				D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */,
 				18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */,
+				F96406C80CE28D4FA692B4F5 /* ImmersiveCabin.swift in Sources */,
+				44FE6D413E4EB172499C5F28 /* ImmersiveExperiment.swift in Sources */,
+				AC74041DA59A5900A2F7DBA6 /* ImmersiveTrain.swift in Sources */,
 				3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */,
 				C1000F0B814507EBDC55641C /* LabApp.swift in Sources */,
 				BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */,
@@ -500,11 +532,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/RelativityLab.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 2J7NBJS6R4;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -534,11 +569,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/RelativityLab.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 2J7NBJS6R4;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

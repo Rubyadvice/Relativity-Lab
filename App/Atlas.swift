@@ -131,7 +131,7 @@ extension AtlasTopic {
         curves: [
           (
             "Deflection",
-            { (x: Double) -> Double in 4 * 1476.625 / (695_700_000 * x) * 180 / .pi * 3600 }
+            { (x: Double) -> Double in Field.solarDeflection(impactRadii: x) }
           )
         ])
     case .minkowski:

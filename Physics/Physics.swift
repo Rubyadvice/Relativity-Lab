@@ -14,6 +14,9 @@ public struct Event {
 }
 
 public enum Field {
+  public static func solarDeflection(impactRadii: Double) -> Double {
+    4 * 1476.625 / (695_700_000 * impactRadii) * 180 / .pi * 3600
+  }
   public static let earthGM = 3.986004418e14
   public static let c = 299792458.0
   public static func tide(radius: Double) -> Double { earthGM / pow(radius, 3) }
@@ -67,5 +70,79 @@ public struct Orbit {
   }
   public var advance: Double {
     (periapses.last ?? 0) / Double(max(1, periapses.count - 1)) - 2 * .pi
+  }
+}
+
+/// Einstein's train experiment, with light-years and years as units (c = 1).
+/// Both strikes occur at platform time zero, one light-year on either side of the passenger.
+public struct TrainLightning {
+  public let speed: Double
+
+  public enum Bolt: CaseIterable {
+    case rear, front
+
+    public var direction: Double { self == .rear ? 1 : -1 }
+  }
+
+  public init(speed: Double) { self.speed = min(0.8, max(0, speed)) }
+
+  public func passenger(at platformTime: Double, trainFrame: Bool) -> Event {
+    frame(Event(speed * platformTime, platformTime), trainFrame: trainFrame)
+  }
+
+  public func strike(_ bolt: Bolt, trainFrame: Bool) -> Event {
+    frame(Event(-bolt.direction, 0), trainFrame: trainFrame)
+  }
+
+  public func reception(_ bolt: Bolt, trainFrame: Bool) -> Event {
+    passenger(at: 1 / (1 - bolt.direction * speed), trainFrame: trainFrame)
+  }
+
+  public func station(_ bolt: Bolt, at frameTime: Double, trainFrame: Bool) -> Double {
+    let start = strike(bolt, trainFrame: trainFrame)
+    return start.x - (trainFrame ? speed : 0) * (frameTime - start.t)
+  }
+
+  public func lightPosition(_ bolt: Bolt, at frameTime: Double, trainFrame: Bool) -> Double? {
+    let start = strike(bolt, trainFrame: trainFrame)
+    let end = reception(bolt, trainFrame: trainFrame)
+    guard frameTime >= start.t, frameTime <= end.t else { return nil }
+    return start.x + bolt.direction * (frameTime - start.t)
+  }
+
+  public func strikeDifference(trainFrame: Bool) -> Double {
+    strike(.front, trainFrame: trainFrame).t - strike(.rear, trainFrame: trainFrame).t
+  }
+
+  private func frame(_ event: Event, trainFrame: Bool) -> Event {
+    trainFrame ? event.boosted(speed) : event
+  }
+}
+
+/// Three beads released together at a radius of 7,000 km from Earth's center.
+/// The central bead sets the origin of the tidal measurement.
+public struct FallingCabin {
+  public static let radius = 7_000_000.0
+  public static let exampleTime = 40.0
+  public let freeFall: Bool
+
+  public init(freeFall: Bool) { self.freeFall = freeFall }
+
+  public var duration: Double { freeFall ? 45 : 0.36 }
+  public var accelerometer: Double { freeFall ? 0 : Field.earthGM / pow(Self.radius, 2) }
+
+  public struct Sample {
+    public let radial: Double
+    public let transverse: Double
+    public let commonDrop: Double
+  }
+
+  public func sample(at time: Double) -> Sample {
+    let seconds = min(duration, max(0, time))
+    if freeFall {
+      let shape = Field.cloud(radius: Self.radius, seconds: seconds)
+      return Sample(radial: shape.radial, transverse: shape.transverse, commonDrop: 0)
+    }
+    return Sample(radial: 1, transverse: 1, commonDrop: accelerometer * seconds * seconds / 2)
   }
 }
