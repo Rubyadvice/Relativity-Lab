@@ -1,0 +1,683 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4475FA53581631C5082DD49B /* ExplanationReader.swift */; };
+		2EDD26E93C98B1AAAE7749DB /* PhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */; };
+		3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D61767E6F74DE9BF333AA0D /* Instrument.swift */; };
+		6AB947C2DEBBA400DBD5DB54 /* Explanation.html in Resources */ = {isa = PBXBuildFile; fileRef = 38102A49802D24B6893152F9 /* Explanation.html */; };
+		7753D680BCD1C9C3E71437D0 /* RelativityPhysics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; };
+		77B42A7134BE578D503C5D6A /* RelativityPhysics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; };
+		8B35612495C8F85D0E28C2B3 /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		99F296BDBD36EB343856F9ED /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE2766B3A12C5DCDA3235DB /* Studio.swift */; };
+		A2DADB832608335BEBFB113C /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AEE9BE18D725B55693E98CD8 /* LabUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */; };
+		BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9D2A535A9403ECAB9F2D45 /* Origins.swift */; };
+		C1000F0B814507EBDC55641C /* LabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBA499D0A5B041AEE021901 /* LabApp.swift */; };
+		C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF09667BCDFA34D0495EEDED /* Atlas.swift */; };
+		DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
+		E8CA94D764D929B5592E43EB /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
+		F3BBECA942F2BA089BDE183E /* Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7736CD707D5D2F9BC40F57 /* Physics.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3690D4791154225CFF7B00EC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9C294A16477785DE78630CEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 349661F305BB1F18469D600E;
+			remoteInfo = "Relativity Lab";
+		};
+		5CE95F0539349626F55DECEF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9C294A16477785DE78630CEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 262ACB77681EE897CE0CADD9;
+			remoteInfo = RelativityPhysics;
+		};
+		973420DDE08031F472221F38 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9C294A16477785DE78630CEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 262ACB77681EE897CE0CADD9;
+			remoteInfo = RelativityPhysics;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2D056472FEFD8A5CCC09A21E /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				A2DADB832608335BEBFB113C /* RelativityPhysics.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA318EBCFCC5DC5F131AA1EA /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				8B35612495C8F85D0E28C2B3 /* RelativityPhysics.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabUITests.swift; sourceTree = "<group>"; };
+		0D61767E6F74DE9BF333AA0D /* Instrument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Instrument.swift; sourceTree = "<group>"; };
+		36C8C47987D6CC895D4E34B8 /* LabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		38102A49802D24B6893152F9 /* Explanation.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = Explanation.html; sourceTree = "<group>"; };
+		3DBA499D0A5B041AEE021901 /* LabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabApp.swift; sourceTree = "<group>"; };
+		3FA103C6F9CDA4B7E9F55DA5 /* Relativity Lab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Relativity Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4117264D0375D63E53CA4C1C /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
+		4475FA53581631C5082DD49B /* ExplanationReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplanationReader.swift; sourceTree = "<group>"; };
+		5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RelativityPhysics.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		62529D1B17656E01B1576CE5 /* PhysicsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhysicsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E9D2A535A9403ECAB9F2D45 /* Origins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origins.swift; sourceTree = "<group>"; };
+		7F7736CD707D5D2F9BC40F57 /* Physics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Physics.swift; sourceTree = "<group>"; };
+		825132FF9A3D51ADC1837E61 /* References */ = {isa = PBXFileReference; lastKnownFileType = folder; path = References; sourceTree = SOURCE_ROOT; };
+		CFE2766B3A12C5DCDA3235DB /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhysicsTests.swift; sourceTree = "<group>"; };
+		EF09667BCDFA34D0495EEDED /* Atlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atlas.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		554AFE373D88F64B485749E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77B42A7134BE578D503C5D6A /* RelativityPhysics.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BFD64A05FC14CED49DA9B470 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7753D680BCD1C9C3E71437D0 /* RelativityPhysics.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2D87A674D9A3C6EE4BB545EE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				36C8C47987D6CC895D4E34B8 /* LabUITests.xctest */,
+				62529D1B17656E01B1576CE5 /* PhysicsTests.xctest */,
+				3FA103C6F9CDA4B7E9F55DA5 /* Relativity Lab.app */,
+				5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3781B013B3E144EF699FE6D6 /* Physics */ = {
+			isa = PBXGroup;
+			children = (
+				7F7736CD707D5D2F9BC40F57 /* Physics.swift */,
+			);
+			path = Physics;
+			sourceTree = "<group>";
+		};
+		717A6DB7B2A644DDAEBB356F = {
+			isa = PBXGroup;
+			children = (
+				825132FF9A3D51ADC1837E61 /* References */,
+				C59BBB50499C10EC997E889E /* App */,
+				3781B013B3E144EF699FE6D6 /* Physics */,
+				7291F065B10AB9E015A85FDA /* Tests */,
+				BFD881DEC6BC7338E4900047 /* UITests */,
+				2D87A674D9A3C6EE4BB545EE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7291F065B10AB9E015A85FDA /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		BFD881DEC6BC7338E4900047 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		C59BBB50499C10EC997E889E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				EF09667BCDFA34D0495EEDED /* Atlas.swift */,
+				4117264D0375D63E53CA4C1C /* Content.swift */,
+				38102A49802D24B6893152F9 /* Explanation.html */,
+				4475FA53581631C5082DD49B /* ExplanationReader.swift */,
+				0D61767E6F74DE9BF333AA0D /* Instrument.swift */,
+				3DBA499D0A5B041AEE021901 /* LabApp.swift */,
+				6E9D2A535A9403ECAB9F2D45 /* Origins.swift */,
+				CFE2766B3A12C5DCDA3235DB /* Studio.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		262ACB77681EE897CE0CADD9 /* RelativityPhysics */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2639967ED7CA8AD067FA714A /* Build configuration list for PBXNativeTarget "RelativityPhysics" */;
+			buildPhases = (
+				56096313D436DF79086ABFDD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RelativityPhysics;
+			packageProductDependencies = (
+			);
+			productName = RelativityPhysics;
+			productReference = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		349661F305BB1F18469D600E /* Relativity Lab */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 936DA24B1983FEB7D77E699F /* Build configuration list for PBXNativeTarget "Relativity Lab" */;
+			buildPhases = (
+				8E6E5B4EC5174ED8947B2354 /* Sources */,
+				E53668A38E33F6BB301FACAB /* Resources */,
+				554AFE373D88F64B485749E6 /* Frameworks */,
+				FA318EBCFCC5DC5F131AA1EA /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3841F95CA541F594C2C5BFF3 /* PBXTargetDependency */,
+			);
+			name = "Relativity Lab";
+			packageProductDependencies = (
+			);
+			productName = "Relativity Lab";
+			productReference = 3FA103C6F9CDA4B7E9F55DA5 /* Relativity Lab.app */;
+			productType = "com.apple.product-type.application";
+		};
+		37E819C63256E5A20CE8C302 /* PhysicsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E93A2B4615ED62B78D4AD935 /* Build configuration list for PBXNativeTarget "PhysicsTests" */;
+			buildPhases = (
+				46113C4EFC11D91AE44F41FE /* Sources */,
+				BFD64A05FC14CED49DA9B470 /* Frameworks */,
+				2D056472FEFD8A5CCC09A21E /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B7E56AC906FB606481DC4108 /* PBXTargetDependency */,
+			);
+			name = PhysicsTests;
+			packageProductDependencies = (
+			);
+			productName = PhysicsTests;
+			productReference = 62529D1B17656E01B1576CE5 /* PhysicsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		94F04DDFC9E3212FDDB9618C /* LabUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E2129D76213F9F8CB524E130 /* Build configuration list for PBXNativeTarget "LabUITests" */;
+			buildPhases = (
+				E88C2AD1D46FAEE834570254 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B60CBE5690A320FB4F58A17A /* PBXTargetDependency */,
+			);
+			name = LabUITests;
+			packageProductDependencies = (
+			);
+			productName = LabUITests;
+			productReference = 36C8C47987D6CC895D4E34B8 /* LabUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9C294A16477785DE78630CEA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					349661F305BB1F18469D600E = {
+						DevelopmentTeam = 2J7NBJS6R4;
+						ProvisioningStyle = Automatic;
+					};
+					94F04DDFC9E3212FDDB9618C = {
+						TestTargetID = 349661F305BB1F18469D600E;
+					};
+				};
+			};
+			buildConfigurationList = 699F546E002720AA13CF1674 /* Build configuration list for PBXProject "Relativity Lab" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 717A6DB7B2A644DDAEBB356F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2D87A674D9A3C6EE4BB545EE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				262ACB77681EE897CE0CADD9 /* RelativityPhysics */,
+				349661F305BB1F18469D600E /* Relativity Lab */,
+				37E819C63256E5A20CE8C302 /* PhysicsTests */,
+				94F04DDFC9E3212FDDB9618C /* LabUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E53668A38E33F6BB301FACAB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6AB947C2DEBBA400DBD5DB54 /* Explanation.html in Resources */,
+				E8CA94D764D929B5592E43EB /* References in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		46113C4EFC11D91AE44F41FE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2EDD26E93C98B1AAAE7749DB /* PhysicsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56096313D436DF79086ABFDD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F3BBECA942F2BA089BDE183E /* Physics.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8E6E5B4EC5174ED8947B2354 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */,
+				DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */,
+				18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */,
+				3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */,
+				C1000F0B814507EBDC55641C /* LabApp.swift in Sources */,
+				BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */,
+				99F296BDBD36EB343856F9ED /* Studio.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E88C2AD1D46FAEE834570254 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AEE9BE18D725B55693E98CD8 /* LabUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3841F95CA541F594C2C5BFF3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 262ACB77681EE897CE0CADD9 /* RelativityPhysics */;
+			targetProxy = 5CE95F0539349626F55DECEF /* PBXContainerItemProxy */;
+		};
+		B60CBE5690A320FB4F58A17A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 349661F305BB1F18469D600E /* Relativity Lab */;
+			targetProxy = 3690D4791154225CFF7B00EC /* PBXContainerItemProxy */;
+		};
+		B7E56AC906FB606481DC4108 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 262ACB77681EE897CE0CADD9 /* RelativityPhysics */;
+			targetProxy = 973420DDE08031F472221F38 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		16B019C3C19B0BE484DD1B71 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		2921D65B28363B550D316721 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = "Relativity Lab";
+			};
+			name = Release;
+		};
+		2E2FE17D6F3D81D068AAED08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		3512EEC15E757BEFF4A7E3F9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		35A5A0ACAB3E6B42FD1F6318 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "local.relativity.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5793C0DD6A2A235782207B81 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2J7NBJS6R4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rubyadvice.relativitylab;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		95D578E0E52C7DE359929623 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = "Relativity Lab";
+			};
+			name = Debug;
+		};
+		9DD8F8E938EA85EDDDD9F94F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2J7NBJS6R4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rubyadvice.relativitylab;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		BA0B56923D518D0CE7AD9309 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "local.relativity.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BFD6BC2CF26EABD62837CCB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2639967ED7CA8AD067FA714A /* Build configuration list for PBXNativeTarget "RelativityPhysics" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16B019C3C19B0BE484DD1B71 /* Debug */,
+				2E2FE17D6F3D81D068AAED08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		699F546E002720AA13CF1674 /* Build configuration list for PBXProject "Relativity Lab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA0B56923D518D0CE7AD9309 /* Debug */,
+				35A5A0ACAB3E6B42FD1F6318 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		936DA24B1983FEB7D77E699F /* Build configuration list for PBXNativeTarget "Relativity Lab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5793C0DD6A2A235782207B81 /* Debug */,
+				9DD8F8E938EA85EDDDD9F94F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E2129D76213F9F8CB524E130 /* Build configuration list for PBXNativeTarget "LabUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95D578E0E52C7DE359929623 /* Debug */,
+				2921D65B28363B550D316721 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E93A2B4615ED62B78D4AD935 /* Build configuration list for PBXNativeTarget "PhysicsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFD6BC2CF26EABD62837CCB2 /* Debug */,
+				3512EEC15E757BEFF4A7E3F9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 9C294A16477785DE78630CEA /* Project object */;
+}

@@ -1,0 +1,259 @@
+import Charts
+import RelativityPhysics
+import SwiftUI
+
+enum AtlasTopic: String, CaseIterable {
+  case equivalence = "Equivalence principle"
+  case disk = "Rotating clocks and rods"
+  case geometry = "Non-Euclidean geometry"
+  case coordinates = "Gaussian coordinates"
+  case tensors = "Tensor calculus primer"
+  case metric = "Metric tensor"
+  case geodesic = "Geodesics"
+  case curvature = "Riemann–Christoffel tensor"
+  case field = "Gravitational field equations"
+  case radiation = "Gravity, matter and electromagnetism"
+  case redshift = "Gravitational redshift"
+  case bending = "Light bending"
+  case mercury = "Mercury’s perihelion precession"
+  case minkowski = "Minkowski spacetime"
+  case special = "Special relativity"
+  case stress = "Energy–momentum tensor"
+}
+
+private struct CurveLesson {
+  let prompt: String, reason: String, input: String, output: String, law: String
+  let range: ClosedRange<Double>
+  let curves: [(String, (Double) -> Double)]
+}
+extension AtlasTopic {
+  fileprivate var lesson: CurveLesson? {
+    switch self {
+    case .tensors:
+      return .init(
+        prompt:
+          "Carry an east-pointing unit arrow around a circle. Rotate the local measuring axes as you move.",
+        reason:
+          "The arrow stays parallel in the plane. Its components in the local radial and tangential unit basis vary as the basis turns. The covariant derivative combines component change with basis change. For this parallel arrow the two contributions cancel. The same rule applies to each index of a tensor; for a geodesic the vector carried parallel is the path’s own tangent.",
+        input: "Position around circle (°)", output: "Unit vector component",
+        law: "V = cos θ eᵣ − sin θ eθ      ∇θV = 0", range: 0...360,
+        curves: [
+          ("Radial", { (x: Double) -> Double in cos(x * .pi / 180) }),
+          ("Tangential", { (x: Double) -> Double in -sin(x * .pi / 180) }),
+        ])
+    case .disk:
+      return .init(
+        prompt: "Compare a rim observer with a clock and ruler at the stationary hub.",
+        reason:
+          "During one hub second the moving rim clock records 1/γ seconds. A tangential comoving rod is length-contracted in the hub frame, so more rods fit around the rim. Adding local rim rod lengths gives C = 2πrγ. Radial rods are perpendicular to the motion. This is the spatial geometry measured by rotating observers in flat spacetime.",
+        input: "Rim speed v/c", output: "Ratio to hub standard", law: "dτ/dt = 1/γ     C/(2πr) = γ",
+        range: 0...0.9,
+        curves: [
+          ("Clock", { (x: Double) -> Double in sqrt(1 - x * x) }),
+          ("Rim length", { (x: Double) -> Double in 1 / sqrt(1 - x * x) }),
+        ])
+    case .geometry:
+      return .init(
+        prompt:
+          "Walk from the north pole to the equator, turn along the equator, then return up a different meridian.",
+        reason:
+          "All three edges are great-circle arcs on a sphere. Both equatorial corners are right angles. Opening the angle at the pole increases the enclosed area and the excess over the Euclidean angle sum.",
+        input: "Longitude separation (°)", output: "Triangle angle sum (°)",
+        law: "A + B + C = 180° + longitude separation", range: 1...150,
+        curves: [("Sphere", { (x: Double) -> Double in 180 + x }), ("Euclidean", { _ in 180 })])
+    case .coordinates:
+      return .init(
+        prompt: "Skew a coordinate grid while keeping a physical arrow fixed at (x, y) = (1, 1).",
+        reason:
+          "Gaussian coordinates label points with a grid. Labels can be oblique or curved. Here x = u + kv and y = v. The same arrow has changing u and fixed v; its measured length stays √2 because the metric transforms with the grid.",
+        input: "Grid shear k", output: "Coordinate displacement",
+        law: "Δu = 1 − k     Δv = 1     ds² = (du + k dv)² + dv²", range: 0...1.5,
+        curves: [("Δu", { (x: Double) -> Double in 1 - x }), ("Δv", { _ in 1 })])
+    case .metric:
+      return .init(
+        prompt:
+          "Hold the coordinate step fixed at du = dv = 1 and change the angle between two unit basis vectors.",
+        reason:
+          "A metric turns coordinate increments into a measured length. The off-diagonal entry is the dot product of the basis vectors. It contributes twice in the contraction. At 90° the cross term vanishes.",
+        input: "Basis angle (°)", output: "Physical length",
+        law: "gᵤᵤ = gᵥᵥ = 1     gᵤᵥ = cos θ     ds² = 2 + 2 cos θ", range: 20...160,
+        curves: [("Length", { (x: Double) -> Double in sqrt(2 + 2 * cos(x * .pi / 180)) })])
+    case .geodesic:
+      return .init(
+        prompt:
+          "Connect two cities on latitude 60° on a unit sphere. Change their longitude separation.",
+        reason:
+          "A geodesic carries its tangent parallel along itself. On a sphere, great circles are geodesics. The shorter great-circle arc minimizes distance here; a route following the 60° parallel bends within the surface.",
+        input: "Longitude separation (°)", output: "Path length (sphere radii)",
+        law: "cos d = sin²φ + cos²φ cos Δλ     latitude path = cos φ · Δλ (radians)",
+        range: 1...180,
+        curves: [
+          ("Great circle", { (x: Double) -> Double in acos(0.75 + 0.25 * cos(x * .pi / 180)) }),
+          ("Latitude", { (x: Double) -> Double in 0.5 * x * .pi / 180 }),
+        ])
+    case .curvature:
+      return .init(
+        prompt:
+          "Parallel-transport an arrow around a triangle bounded by two meridians and the equator.",
+        reason:
+          "Keep the arrow locally parallel along each leg. On returning to the pole its orientation has changed. For this sphere the rotation magnitude equals area divided by radius squared. For tiny loops, the Riemann–Christoffel tensor maps the loop’s oriented area and the arrow into its change. A flat plane gives zero.",
+        input: "Loop area / radius²", output: "Returned arrow rotation (°)",
+        law: "|Δθ| = K × area     K = 1/R² on the sphere", range: 0...2,
+        curves: [("Sphere", { (x: Double) -> Double in x * 180 / .pi }), ("Plane", { _ in 0 })])
+    case .field:
+      return .init(
+        prompt:
+          "Increase the density of a uniform sphere and measure the inward acceleration one kilometre from its centre.",
+        reason:
+          "In the static weak-field limit, Einstein’s field equation becomes Poisson’s equation. Integrating it inside a uniform sphere gives the enclosed mass and hence this acceleration. The spherical exterior has zero local density but still has a gravitational field.",
+        input: "Density (kg/m³)", output: "Inward acceleration (m/s²)",
+        law: "Gμν = 8πG Tμν/c⁴     ∇²Φ = 4πGρ     |g| = 4πGρr/3", range: 0...10000,
+        curves: [("Gravity", { (x: Double) -> Double in 4 * .pi * 6.67430e-11 * x * 1000 / 3 })])
+    case .radiation:
+      return .init(
+        prompt:
+          "Replace cold matter with isotropic electromagnetic radiation at fixed total energy density.",
+        reason:
+          "Einstein’s equation couples to the combined matter and electromagnetic stress-energy. Dust has negligible pressure; isotropic radiation has p = εᵣ/3. For a comoving observer the local Ricci focusing term depends on ε + 3p. Radiation also follows null geodesics in the geometric-optics limit.",
+        input: "Radiation fraction", output: "Normalized source",
+        law: "R₀₀ = 4πG(ε + 3p)/c⁴   in the local rest frame, Λ = 0", range: 0...1,
+        curves: [
+          ("Energy density", { _ in 1 }), ("Ricci focusing", { (x: Double) -> Double in 1 + x }),
+        ])
+    case .bending:
+      return .init(
+        prompt:
+          "Slide a distant light ray’s impact parameter away from the Sun and compare its incoming and outgoing directions.",
+        reason:
+          "For a static spherical mass in weak gravity, a null geodesic bends toward the mass. The plotted angle is the total deflection between the asymptotic directions. A grazing solar ray gives about 1.75 arcseconds; doubling the impact parameter halves that angle.",
+        input: "Impact parameter (solar radii)", output: "Deflection (arcseconds)",
+        law: "α ≈ 4GM/(bc²) radians", range: 1...8,
+        curves: [
+          (
+            "Deflection",
+            { (x: Double) -> Double in 4 * 1476.625 / (695_700_000 * x) * 180 / .pi * 3600 }
+          )
+        ])
+    case .minkowski:
+      return .init(
+        prompt: "Describe the same pair of events from observers moving at different speeds.",
+        reason:
+          "Minkowski combined distance and time into a spacetime interval. Here the original displacement is 3 light-years in 5 years. Boosting mixes the components, while the timelike interval length stays 4 light-years. At v/c = 0.6 both events occur at one location in the boosted frame.",
+        input: "Observer speed v/c", output: "Light-years (ct or x)",
+        law: "(cΔτ)² = (cΔt′)² − (Δx′)²", range: 0...0.9,
+        curves: [
+          ("ct′", { (x: Double) -> Double in Event(3, 5).boosted(x).t }),
+          ("x′", { (x: Double) -> Double in Event(3, 5).boosted(x).x }),
+          ("cΔτ", { _ in 4 }),
+        ])
+    case .stress:
+      return .init(
+        prompt:
+          "Watch pressureless matter pass a detector. Increase its speed while keeping its proper density fixed.",
+        reason:
+          "A rank-two tensor transforms on both indices. For a stream of dust, T⁽μν⁾ has components ρU^μ U^ν in contravariant form. In the detector frame T⁰⁰ is energy density, cT⁰ˣ energy flux, and Tˣˣ momentum flux. Even dust with zero rest-frame pressure transports momentum across the detector.",
+        input: "Stream speed v/c", output: "Component / rest energy density",
+        law: "T⁰⁰ = ρc²γ²     T⁰ˣ = βT⁰⁰     Tˣˣ = β²T⁰⁰", range: 0...0.85,
+        curves: [
+          ("T⁰⁰", { (x: Double) -> Double in 1 / (1 - x * x) }),
+          ("T⁰ˣ", { (x: Double) -> Double in x / (1 - x * x) }),
+          ("Tˣˣ", { (x: Double) -> Double in x * x / (1 - x * x) }),
+        ])
+    default: return nil
+    }
+  }
+}
+struct AtlasView: View {
+  @Binding var topic: AtlasTopic
+  @State private var fraction = 0.4
+  @State private var settings = Settings(progress: 0.45)
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 16) {
+        Picker("Concept", selection: $topic) {
+          ForEach(AtlasTopic.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }.pickerStyle(.menu)
+        Text(topic.rawValue).font(.system(size: 32, weight: .medium, design: .serif))
+        if let item = topic.lesson {
+          let x = item.range.lowerBound + fraction * (item.range.upperBound - item.range.lowerBound)
+          Text(item.prompt).font(.title3)
+          if topic == .coordinates || topic == .metric {
+            BasisDiagram(topic: topic, parameter: x)
+            Text(
+              topic == .coordinates
+                ? "Gold marks the fixed physical arrow; the coordinate lines shear around it."
+                : "Gold joins opposite corners of a cell formed by the two unit basis vectors."
+            ).font(.caption)
+          }
+          Chart {
+            ForEach(item.curves.indices, id: \.self) { j in
+              let curve = item.curves[j]
+              ForEach(0...64, id: \.self) { i in
+                let u =
+                  item.range.lowerBound + Double(i) / 64
+                  * (item.range.upperBound - item.range.lowerBound)
+                LineMark(x: .value(item.input, u), y: .value(item.output, curve.1(u)))
+                  .foregroundStyle(by: .value("Quantity", curve.0))
+              }
+              PointMark(x: .value(item.input, x), y: .value(item.output, curve.1(x)))
+                .foregroundStyle(by: .value("Quantity", curve.0))
+            }
+            RuleMark(x: .value(item.input, x)).foregroundStyle(.secondary).lineStyle(
+              StrokeStyle(dash: [3, 4]))
+          }.chartXAxisLabel(item.input).chartYAxisLabel(item.output).frame(height: 240)
+          Slider(value: $fraction, in: 0...1).accessibilityLabel(item.input)
+          Text(item.input + "   " + number(x, 3)).bold()
+          ForEach(item.curves.indices, id: \.self) { j in
+            Text(
+              item.curves[j].0 + "   "
+                + item.curves[j].1(x).formatted(.number.precision(.significantDigits(1...5))))
+          }
+          Text(item.law).font(.body.monospaced()).foregroundStyle(aqua)
+          Text(item.reason)
+        } else if topic == .equivalence {
+          Studio(page: .intuition).frame(minHeight: 520)
+        } else {
+          let lab: Lab = topic == .mercury ? .orbit : topic == .redshift ? .clocks : .train
+          Text(lab.explanation)
+          Instrument(lab: lab, s: $settings)
+          Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
+        }
+      }.padding(28).frame(maxWidth: 920, alignment: .leading)
+    }
+  }
+}
+
+private struct BasisDiagram: View {
+  let topic: AtlasTopic
+  let parameter: Double
+  var body: some View {
+    Canvas { ctx, size in
+      let scale = min(size.height / 2.7, size.width / 6)
+      let origin = CGPoint(x: size.width * 0.43, y: size.height * 0.72)
+      let vx = topic == .coordinates ? parameter : cos(parameter * .pi / 180)
+      let vy = topic == .coordinates ? 1 : sin(parameter * .pi / 180)
+      func point(_ u: Double, _ v: Double) -> CGPoint {
+        CGPoint(x: origin.x + scale * (u + vx * v), y: origin.y - scale * vy * v)
+      }
+      func line(_ a: CGPoint, _ b: CGPoint, _ color: Color, _ width: Double = 1) {
+        var path = Path()
+        path.move(to: a)
+        path.addLine(to: b)
+        ctx.stroke(path, with: .color(color), lineWidth: width)
+      }
+      for n in -8...8 {
+        let i = Double(n)
+        line(point(i, -5), point(i, 5), aqua.opacity(0.28))
+        line(point(-10, i), point(10, i), aqua.opacity(0.28))
+      }
+      line(origin, point(1, 0), aqua, 3)
+      line(origin, point(0, 1), aqua, 3)
+      let end = point(topic == .coordinates ? 1 - parameter : 1, 1)
+      line(origin, end, amber, 3)
+      ctx.fill(
+        Path(ellipseIn: CGRect(x: end.x - 4, y: end.y - 4, width: 8, height: 8)),
+        with: .color(amber))
+    }.frame(height: 125).background(.quaternary, in: RoundedRectangle(cornerRadius: 8)).clipped()
+      .accessibilityHidden(true)
+  }
+}

@@ -1,0 +1,52 @@
+name: Relativity Lab
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+    PRODUCT_BUNDLE_IDENTIFIER: "local.relativity.$(PRODUCT_NAME:rfc1034identifier)"
+targets:
+  RelativityPhysics:
+    type: framework
+    platform: macOS
+    sources: [Physics]
+  Relativity Lab:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - path: References
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rubyadvice.relativitylab
+        DEVELOPMENT_TEAM: 2J7NBJS6R4
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+    dependencies:
+      - target: RelativityPhysics
+  PhysicsTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: RelativityPhysics
+  LabUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UITests]
+    dependencies:
+      - target: Relativity Lab
+schemes:
+  Relativity Lab:
+    build:
+      targets:
+        Relativity Lab: all
+    test:
+      targets: [PhysicsTests, LabUITests]

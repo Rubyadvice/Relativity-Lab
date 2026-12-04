@@ -1,0 +1,117 @@
+import AppKit
+import SwiftUI
+
+enum Origin: String, CaseIterable {
+  case measurements = "Comparing clocks"
+  case gravity = "Detecting curvature"
+  case geometry = "Finding the metric"
+}
+
+struct OriginsReader: View {
+  @Binding var topic: Origin
+  let explore: (Lab) -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Origins and Derivations").font(.system(.largeTitle, design: .serif))
+      Picker("Chapter", selection: $topic) {
+        ForEach(Origin.allCases, id: \.self) { Text($0.rawValue) }
+      }.pickerStyle(.segmented)
+      Divider()
+      ScrollView {
+        VStack(alignment: .leading, spacing: 14) {
+          switch topic {
+          case .measurements:
+            heading("How can two observers compare measurements?")
+            Text(
+              "A clock can timestamp a nearby event. To timestamp two distant lightning strikes, the embankment observer places a clock at each strike site. Those clocks need an agreed synchronization procedure."
+            )
+            heading("Set a distant clock with a round trip")
+            Text(
+              "Clock A emits a pulse at 0 μs and receives its reflection at 10 μs. Using Einstein synchronization, the observer assigns the reflection at B the midpoint time, 5 μs. This convention assigns equal travel times to the outward and return legs. A train crew can apply exactly the same procedure to clocks at rest aboard the train."
+            )
+            heading("Timestamp the strikes where they happen")
+            Text(
+              "Let the rear and front bolts strike at x = −1 and +1 light-years at embankment time t = 0. The passenger at the midpoint moves toward the front flash, so it arrives first. Arrival order alone cannot settle emission order. Instead, read the synchronized train clock passing each strike at the instant it occurs."
+            )
+            formula("Δt′ = γ(Δt − vΔx/c²),    γ = 1/√(1 − v²/c²)")
+            Text(
+              "Subtracting the Lorentz time coordinates of the two emissions gives this expression, with Δ meaning front minus rear. At v = 0.6c, γ = 1.25. The platform clocks give Δt = 0; the train clocks give Δt′ = −1.5 years. Thus the train assigns the front emission an earlier time even after accounting for light travel."
+            )
+            source(
+              "Relativity: The Special and the General Theory · §§8–9",
+              "Einstein_Penrose_Geroch_Relativity")
+            experiment(.train)
+          case .gravity:
+            heading("What can you measure inside a falling cabin?")
+            Text(
+              "Einstein’s equivalence argument starts with universal free fall. Release a proof mass beside a freely falling observer and both initially accelerate together. The observer’s accelerometer reads zero. To look for a gravitational gradient, release a second mass a small distance away and track their separation."
+            )
+            heading("Subtract the accelerations")
+            formula("g(r) = −GM/r²\nΔaᵣ ≈ (dg/dr) ξᵣ = (2GM/r³) ξᵣ")
+            Text(
+              "Here ξᵣ is the initial outward separation. The inner mass accelerates inward more strongly, so the gap grows. For a sideways separation ξ⊥, the inward directions differ by a small angle ξ⊥/r. Multiplying that angle by GM/r² gives a relative acceleration −(GM/r³) ξ⊥. The two sideways gaps shrink."
+            )
+            heading("Translate the cabin measurement into curvature")
+            formula("d²ξⁱ/dτ² = −c² Rⁱ₀ⱼ₀ ξʲ")
+            Text(
+              "This is geodesic deviation in a freely falling orthonormal frame, with x⁰ = cτ on the central path and the curvature sign convention shown. The measured accelerations per unit separation determine tidal components of the Riemann tensor. A falling frame removes the shared acceleration at its origin, while measurements across the cabin still reveal curvature."
+            )
+            source(
+              "The Foundation of the General Theory of Relativity · §§2–4, 12–13",
+              "1916- The Foundation of the General Theory of Relativity (Einstein)")
+            experiment(.cloud)
+          case .geometry:
+            heading("Which geometry describes the Sun’s exterior?")
+            Text(
+              "With signature (−,+,+,+), a metric gives ds² = gμν dxμ dxν. A clock measures dτ = √(−ds²)/c along its timelike path. Light follows null geodesics, for which ds² = 0. Extremizing proper time for a freely falling test body gives the geodesic equation. Using it requires knowing the metric first."
+            )
+            formula("d²xᵘ/dτ² + Γᵘₐᵦ (dxᵃ/dτ)(dxᵇ/dτ) = 0")
+            heading("Give the metric a field equation")
+            Text(
+              "The equivalence principle supplies the local free-fall description. An additional physical law determines how geometry responds to energy, momentum and stress. In Einstein’s equation the combination of Ricci curvature and its trace has vanishing covariant divergence, consistent with local stress-energy conservation. The Newtonian limit fixes the coupling strength."
+            )
+            formula("Rμν − ½gμν R = (8πG/c⁴) Tμν")
+            heading("Recover both halves of Newtonian gravity")
+            Text(
+              "Assume a weak, nearly static field, slow test bodies and matter dominated by rest-mass density ρ. Write g₀₀ ≈ −(1 + 2Φ/c²), with x⁰ = ct. The dominant connection term in the geodesic equation is Γⁱ₀₀ ≈ ∂ᵢΦ/c², giving acceleration −∇Φ. Independently, the time-time component of the trace-reversed field equation gives R₀₀ ≈ 4πGρ/c². The weak-field metric gives R₀₀ ≈ ∇²Φ/c². Equating them yields Poisson’s equation."
+            )
+            formula("d²x/dt² ≈ −∇Φ         ∇²Φ ≈ 4πGρ")
+            heading("Keep the first relativistic correction")
+            Text(
+              "For an isolated spherical Sun, the exterior vacuum solution is Schwarzschild. In its orbital equation for u = 1/r, the correction to the Newtonian equation is +3GMu²/c². It shifts the angle between successive closest approaches. For semimajor axis a and eccentricity e, the leading shift is 6πGM/[a(1−e²)c²] radians per orbit. For Mercury that accumulates to about 43 arcseconds per century beyond the Newtonian prediction."
+            )
+            source(
+              "The Principle of Relativity · general-theory paper", "196174216674_10151069422921675"
+            )
+            source(
+              "The Meaning of Relativity · lectures III and IV",
+              "_Albert_Einstein__Brian_Greene__The_meaning_of_rel_BookZZ.org_")
+            experiment(.orbit)
+          }
+        }.frame(maxWidth: 760, alignment: .leading).padding(.bottom, 20).textSelection(.enabled)
+      }.id(topic)
+    }.padding(28).frame(maxWidth: .infinity, alignment: .leading)
+  }
+  private func heading(_ text: String) -> some View {
+    Text(text).font(.system(.title2, design: .serif)).padding(.top, 6).accessibilityAddTraits(
+      .isHeader)
+  }
+  private func formula(_ text: String) -> some View {
+    Text(text).font(.body.monospaced()).foregroundStyle(aqua).padding(12).background(
+      .quaternary, in: RoundedRectangle(cornerRadius: 8))
+  }
+  private func source(_ title: String, _ name: String) -> some View {
+    Group {
+      if let url = Bundle.main.url(forResource: name, withExtension: "pdf", subdirectory: "References") {
+        Button { NSWorkspace.shared.open(url) } label: { Label(title, systemImage: "doc.text") }
+          .buttonStyle(.link)
+      } else {
+        Label(title, systemImage: "book.closed").foregroundStyle(.secondary)
+      }
+    }
+  }
+  private func experiment(_ lab: Lab) -> some View {
+    Button("Explore " + lab.rawValue) { explore(lab) }
+  }
+}
