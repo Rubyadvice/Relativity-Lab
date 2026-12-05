@@ -49,6 +49,7 @@ struct ImmersiveMercury: View {
             .padding(8).background(.black.opacity(0.62), in: Capsule())
         }.padding(20).allowsHitTesting(false)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: closeUp)
+      .environment(\.colorScheme, .dark)
       Divider()
       controls
     }
@@ -102,16 +103,13 @@ struct ImmersiveMercury: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 18) {
-        GlassSelection(
+        InstrumentSelection(
           "Orbit model", selection: $preset, options: [OrbitPreset.mercury, OrbitPreset.compact]
         ) {
           $0 == OrbitPreset.mercury ? "Mercury" : "Compact orbit"
         }
         Toggle("Newtonian reference", isOn: $newtonian)
         Spacer()
-        GlassSelection("Display", selection: $closeUp, options: [false, true]) {
-          $0 ? "Perihelion" : "Orbit"
-        }
       }
       HStack(spacing: 14) {
         Button {
@@ -133,12 +131,12 @@ struct ImmersiveMercury: View {
         Text(number(cycle, 2) + " cycles").monospacedDigit().frame(width: 107, alignment: .trailing)
       }
       HStack(spacing: 24) {
-        reading("Completed radial cycles", String(completed), color: .white)
-        reading("Cumulative perihelion advance", angleString(advance), color: amber)
+        reading("Completed radial cycles", String(completed), color: .primary)
+        reading("Cumulative perihelion advance", angleString(advance), color: labWarm)
         reading(
           "Mean relativistic advance",
           number(preset.displayedAdvance(orbit.advance), 2)
-            + (preset == .mercury ? "″ / century" : "° / cycle"), color: aqua)
+            + (preset == .mercury ? "″ / century" : "° / cycle"), color: labInk)
       }
       Text(
         preset == .mercury
@@ -146,7 +144,7 @@ struct ImmersiveMercury: View {
           : "The compact preset uses the same model with stronger curvature so the advance is visible within a few cycles."
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.padding(.horizontal, 28).padding(.vertical, 16)
+    }.experimentShelf()
   }
 
   private func angleString(_ radians: Double) -> String {

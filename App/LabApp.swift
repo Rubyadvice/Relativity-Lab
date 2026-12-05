@@ -244,7 +244,7 @@ struct LabWindow: View {
               closeImmersive()
             }
           }
-        }.environment(\.colorScheme, .dark)
+        }
         if gallery {
           ExperimentGallery(
             close: { gallery = false }, openEclipse: openEclipse,
@@ -259,6 +259,21 @@ struct LabWindow: View {
       .clipped()
     }
     .toolbar {
+      ToolbarItem(placement: .principal) {
+        if !gallery {
+          if eclipse {
+            GlassSelection("Perspective", selection: $geometry, options: [false, true]) { $0 ? "Geometry" : "Observe" }
+          } else if immersiveTrain {
+            GlassSelection("Display", selection: $trainSpacetime, options: [false, true]) { $0 ? "Spacetime" : "Scene" }
+          } else if immersiveCabin {
+            GlassSelection("Display", selection: $cabinGeometry, options: [false, true]) { $0 ? "Geometry" : "Cabin" }
+          } else if immersiveRedshift {
+            GlassSelection("Display", selection: $redshiftTiming, options: [false, true]) { $0 ? "Pulse timing" : "Scene" }
+          } else if immersiveMercury {
+            GlassSelection("Display", selection: $orbitCloseUp, options: [false, true]) { $0 ? "Perihelion" : "Orbit" }
+          }
+        }
+      }
       ToolbarItemGroup(placement: .primaryAction) {
         if workspace == .explanation && !overlayVisible {
           Button {

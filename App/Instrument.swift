@@ -33,19 +33,19 @@ struct Instrument: View {
     VStack(alignment: .leading, spacing: 12) {
       switch lab {
       case .train:
-        GlassSelection("Frame", selection: $s.trainFrame, options: [false, true]) {
+        InstrumentSelection("Frame", selection: $s.trainFrame, options: [false, true]) {
           $0 ? "Train" : "Platform"
         }
         control("Train speed · v/c", $s.beta, 0...0.8, digits: 2)
       case .cloud: control("Release radius · km", $s.radius, 6372...20000)
       case .clocks:
-        GlassSelection("Body", selection: $s.compact, options: [false, true]) {
+        InstrumentSelection("Body", selection: $s.compact, options: [false, true]) {
           $0 ? "Compact star" : "Earth"
         }
         control("Height difference · m", $s.height, 0...10000)
         Toggle("Send pulses from upper clock", isOn: $s.reverse)
       case .orbit:
-        GlassSelection("Orbit", selection: $s.compact, options: [false, true]) {
+        InstrumentSelection("Orbit", selection: $s.compact, options: [false, true]) {
           $0 ? "Compact orbit" : "Mercury"
         }
         Toggle("Overlay Newtonian orbit", isOn: $s.overlay)

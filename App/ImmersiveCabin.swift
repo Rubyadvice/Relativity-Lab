@@ -69,6 +69,7 @@ struct ImmersiveCabin: View {
           .padding(8).background(.black.opacity(0.65), in: Capsule())
         }.padding(20).allowsHitTesting(false)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: geometry)
+      .environment(\.colorScheme, .dark)
       Divider()
       controls
     }
@@ -88,11 +89,8 @@ struct ImmersiveCabin: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 18) {
-        GlassSelection("Cabin state", selection: $freeFall, options: [false, true]) {
+        InstrumentSelection("Cabin state", selection: $freeFall, options: [false, true]) {
           $0 ? "Free fall" : "Supported"
-        }
-        GlassSelection("Display", selection: $geometry, options: [false, true]) {
-          $0 ? "Geometry" : "Cabin"
         }
         Spacer()
         Text("Earth model · 7,000 km from centre").foregroundStyle(.secondary)
@@ -125,9 +123,9 @@ struct ImmersiveCabin: View {
         Text(number(elapsed, 2) + " s").monospacedDigit().frame(width: 78, alignment: .trailing)
       }
       HStack(spacing: 24) {
-        reading("Accelerometer", number(model.accelerometer, 2) + " m/s²", color: .white)
-        reading("Radial gap", number(sample.radial, 4) + " m", color: amber)
-        reading("Sideways gap", number(sample.transverse, 4) + " m", color: aqua)
+        reading("Accelerometer", number(model.accelerometer, 2) + " m/s²", color: .primary)
+        reading("Radial gap", number(sample.radial, 4) + " m", color: labWarm)
+        reading("Sideways gap", number(sample.transverse, 4) + " m", color: labInk)
       }
       Text(
         freeFall
@@ -135,7 +133,7 @@ struct ImmersiveCabin: View {
           : "The beads share the same drop in the uniform-field approximation. The cabin floor pushes up on its accelerometer."
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.padding(.horizontal, 28).padding(.vertical, 16)
+    }.experimentShelf()
   }
 
   private func reading(_ label: String, _ value: String, color: Color) -> some View {

@@ -58,3 +58,12 @@ let labWarm = Color(
     }
     return NSColor(red: 0.57, green: 0.31, blue: 0.07, alpha: 1)
   })
+
+extension View {
+  func experimentShelf() -> some View {
+    padding(.horizontal, 22)
+      .padding(.vertical, 14)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Color(nsColor: .windowBackgroundColor))
+  }
+}

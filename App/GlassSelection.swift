@@ -64,3 +64,25 @@ struct GlassSelection<Value: Hashable>: View {
     }.pickerStyle(.segmented).labelsHidden()
   }
 }
+
+struct InstrumentSelection<Value: Hashable>: View {
+  let title: String
+  @Binding var selection: Value
+  let options: [Value]
+  let label: (Value) -> String
+
+  init(_ title: String, selection: Binding<Value>, options: [Value], label: @escaping (Value) -> String) {
+    self.title = title
+    _selection = selection
+    self.options = options
+    self.label = label
+  }
+
+  var body: some View {
+    Picker(title, selection: $selection) {
+      ForEach(options, id: \.self) { Text(label($0)).tag($0) }
+    }
+    .pickerStyle(.segmented)
+    .labelsHidden()
+  }
+}

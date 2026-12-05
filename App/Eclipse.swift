@@ -138,6 +138,7 @@ struct EclipseView: View {
           }.padding(28)
         }.frame(width: w, height: h).clipped()
       }
+      .environment(\.colorScheme, .dark)
       Divider()
       HStack(spacing: 28) {
         VStack(alignment: .leading) {
@@ -154,10 +155,7 @@ struct EclipseView: View {
           Text(number(angle, 2) + "″").font(.system(size: 36, design: .serif)).monospacedDigit()
         }
         Spacer()
-        GlassSelection("Perspective", selection: $geometry, options: [false, true]) {
-          $0 ? "Geometry" : "Observe"
-        }
-      }.padding(24).background(Color(white: 0.075))
+      }.experimentShelf()
     }.background(Color.black)
       .onExitCommand(perform: close)
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: geometry)

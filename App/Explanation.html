@@ -151,8 +151,8 @@
     #TOC > ul {
       padding-left: 0;
     }
-    #TOC a:not(:hover) {
-      text-decoration: none;
+    #TOC a {
+      text-underline-offset: .16em;
     }
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -178,6 +178,8 @@
       math[display=block] {color:#b7e9e6}
       td,th,hr {border-color:#42535e}
     }
+    a:focus-visible {outline: 3px solid currentColor; outline-offset: 3px}
+    @media (prefers-contrast: more) {nav {border: 1px solid currentColor} a {text-decoration: underline}}
     .ray-measurement {color:#08646a}
     @media (prefers-color-scheme: dark) {.ray-measurement {color:#92dcdd}}
 </style>

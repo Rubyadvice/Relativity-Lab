@@ -43,6 +43,7 @@ struct ImmersiveTrain: View {
           }.font(.caption)
         }.padding(.horizontal, 28).padding(.bottom, 16).allowsHitTesting(false)
       }.clipped()
+      .environment(\.colorScheme, .dark)
       Divider()
       controls
     }
@@ -78,11 +79,8 @@ struct ImmersiveTrain: View {
           Slider(value: $speed, in: 0...0.8, step: 0.01).accessibilityLabel("Train speed")
         }.frame(minWidth: 130, maxWidth: 205)
         Spacer()
-        GlassSelection("Reference frame", selection: $trainFrame, options: [false, true]) {
+        InstrumentSelection("Reference frame", selection: $trainFrame, options: [false, true]) {
           $0 ? "Train" : "Platform"
-        }
-        GlassSelection("Display", selection: $spacetime, options: [false, true]) {
-          $0 ? "Spacetime" : "Scene"
         }
       }
       HStack(spacing: 16) {
@@ -107,10 +105,10 @@ struct ImmersiveTrain: View {
           minWidth: 105, alignment: .trailing)
       }
       HStack(alignment: .top, spacing: 24) {
-        timeReadout("Strikes", color: amber) { model.strike($0, trainFrame: trainFrame).t }
-        timeReadout("Flash arrivals", color: aqua) { model.reception($0, trainFrame: trainFrame).t }
+        timeReadout("Strikes", color: labWarm) { model.strike($0, trainFrame: trainFrame).t }
+        timeReadout("Flash arrivals", color: labInk) { model.reception($0, trainFrame: trainFrame).t }
       }
-    }.padding(.horizontal, 28).padding(.vertical, 16)
+    }.experimentShelf()
   }
 
   private func timeReadout(

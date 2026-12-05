@@ -55,6 +55,7 @@ struct ImmersiveRedshift: View {
           .padding(8).background(.black.opacity(0.68), in: Capsule())
         }.padding(20).allowsHitTesting(false)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: timing)
+      .environment(\.colorScheme, .dark)
       Divider()
       controls
     }
@@ -69,46 +70,23 @@ struct ImmersiveRedshift: View {
 
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 18) {
-        GlassSelection(
-          "Gravitating body", selection: $bodyModel,
-          options: [GravitationalClocks.Body.earth, GravitationalClocks.Body.compactStar]
-        ) {
-          $0 == GravitationalClocks.Body.earth ? "Earth" : "Compact star"
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: 24) {
+          heightControl.frame(minWidth: 180)
+          pulseControls.fixedSize()
+          frequencyReading.frame(minWidth: 150)
         }
-        GlassSelection("Pulse direction", selection: $fromUpper, options: [false, true]) {
-          $0 ? "Send down" : "Send up"
-        }
-        Spacer()
-        GlassSelection("Display", selection: $timing, options: [false, true]) {
-          $0 ? "Pulse timing" : "Scene"
+        VStack(alignment: .leading, spacing: 10) {
+          HStack(spacing: 18) { heightControl; frequencyReading }
+          pulseControls
         }
       }
-      HStack(spacing: 14) {
-        Text("Height difference · " + number(height, 0) + " m").monospacedDigit()
-        Slider(value: $height, in: 0...10_000, step: 10).accessibilityLabel("Height difference")
-        Button("Same height") { height = 0 }
-        Button("100 m") { height = 100 }
-        if !timing {
-          Button(playing ? "Pause pulses" : "Play pulses") { playing.toggle() }
-            .disabled(reduceMotion).keyboardShortcut(.space, modifiers: [])
-          Button("Step") {
-            playing = false
-            phase = (phase + 0.1).truncatingRemainder(dividingBy: 1)
-          }
-          .keyboardShortcut(.rightArrow, modifiers: [])
-        }
-      }
+      Divider()
       HStack(spacing: 24) {
-        reading(
-          "Received frequency",
-          bodyModel == .earth
-            ? signed(shift * 1e12, digits: 3) + " ppt"
-            : signed(shift * 100, digits: 3) + "%", color: signalColor)
-        reading("Receive interval change", duration(intervalChange), color: signalColor)
+        reading("Receive interval change", duration(intervalChange), color: readingColor)
         reading(
           "Upper clock gain per lower day", duration(model.upperGain(lowerSeconds: 86_400)),
-          color: aqua)
+          color: labInk)
       }
       Text(
         height == 0
@@ -116,7 +94,51 @@ struct ImmersiveRedshift: View {
           : "The sender emits once per local second. \(fromUpper ? "The lower receiver measures shorter intervals and a blueshift." : "The upper receiver measures longer intervals and a redshift.")"
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.padding(.horizontal, 28).padding(.vertical, 16)
+    }.experimentShelf()
+  }
+
+  private var heightControl: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Height difference · " + number(height, 0) + " m").monospacedDigit()
+      Slider(value: $height, in: 0...10_000, step: 10).accessibilityLabel("Height difference")
+      HStack {
+        Button("Same height") { height = 0 }
+        Button("100 m") { height = 100 }
+      }.controlSize(.small)
+    }
+  }
+
+  private var pulseControls: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        Picker("Gravitating body", selection: $bodyModel) {
+          Text("Earth").tag(GravitationalClocks.Body.earth)
+          Text("Compact star").tag(GravitationalClocks.Body.compactStar)
+        }
+        Picker("Pulse direction", selection: $fromUpper) {
+          Text("Send up").tag(false)
+          Text("Send down").tag(true)
+        }
+      }.labelsHidden().pickerStyle(.menu)
+      if !timing {
+        HStack {
+          Button(playing ? "Pause pulses" : "Play pulses") { playing.toggle() }
+            .disabled(reduceMotion).keyboardShortcut(.space, modifiers: [])
+          Button("Step") {
+            playing = false
+            phase = (phase + 0.1).truncatingRemainder(dividingBy: 1)
+          }.keyboardShortcut(.rightArrow, modifiers: [])
+        }
+      }
+    }
+  }
+
+  private var readingColor: Color { height == 0 ? .primary : fromUpper ? labInk : labWarm }
+
+  private var frequencyReading: some View {
+    reading("Received frequency shift",
+      bodyModel == .earth ? signed(shift * 1e12, digits: 3) + " ppt" : signed(shift * 100, digits: 3) + "%",
+      color: readingColor)
   }
 
   private func reading(_ label: String, _ value: String, color: Color) -> some View {

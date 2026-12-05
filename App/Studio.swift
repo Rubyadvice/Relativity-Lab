@@ -97,7 +97,7 @@ struct Studio: View {
         case .intuition:
           Text(
             "Release a bead in a windowless cabin. What could an observer infer from its motion?")
-          GlassSelection("Cabin", selection: $falling, options: [false, true]) {
+          InstrumentSelection("Cabin", selection: $falling, options: [false, true]) {
             $0 ? "Freely falling" : "Supported near Earth"
           }
           Canvas { ctx, size in
@@ -156,7 +156,7 @@ struct Studio: View {
           Text(
             "Follow the changing equation from the 1913 proposal through the four Berlin Academy presentations of November 1915."
           )
-          GlassSelection(
+          InstrumentSelection(
             "Historical milestone", selection: $epoch, options: Array(milestones.indices)
           ) {
             milestones[$0].0
@@ -171,7 +171,7 @@ struct Studio: View {
                 "https://www.einstein.caltech.edu/news/one-hundred-years-of-einsteins-field-equations-and-of-the-explanation-of-mercurys-perihelion"
             )!)
         }
-      }.padding(28).frame(maxWidth: 850, alignment: .leading)
+      }.padding(28).frame(maxWidth: 816, alignment: .leading)
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
   private func formula(_ text: String) -> some View {

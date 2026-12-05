@@ -63,7 +63,7 @@ struct ExperimentGallery: View {
                 .frame(width: imageArea.size.width, height: imageArea.size.height)
             }
           }.clipped()
-        }.frame(height: 125).accessibilityHidden(true)
+        }.aspectRatio(1.9, contentMode: .fit).accessibilityHidden(true)
         HStack(spacing: 10) {
           Image(systemName: icon).foregroundStyle(labInk)
           Text(title).font(.headline)

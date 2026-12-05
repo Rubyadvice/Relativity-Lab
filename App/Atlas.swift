@@ -218,7 +218,7 @@ struct AtlasView: View {
           Instrument(lab: lab, s: $settings)
           Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
         }
-      }.padding(28).frame(maxWidth: 920, alignment: .leading)
+      }.padding(28).frame(maxWidth: 816, alignment: .leading)
     }
   }
 }
