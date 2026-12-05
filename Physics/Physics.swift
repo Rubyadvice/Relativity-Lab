@@ -146,3 +146,82 @@ public struct FallingCabin {
     return Sample(radial: 1, transverse: 1, commonDrop: accelerometer * seconds * seconds / 2)
   }
 }
+
+/// Supported clocks in a static spherical exterior, using Schwarzschild areal radii.
+public struct GravitationalClocks {
+  public enum Body: String, CaseIterable {
+    case earth, compactStar
+
+    public var baseRadius: Double { self == .earth ? 6_371_000 : 15_000 }
+    public var gm: Double { self == .earth ? Field.earthGM : 1.858e20 }
+  }
+
+  public let body: Body
+  public let height: Double
+  public init(body: Body, height: Double) {
+    self.body = body
+    self.height = max(0, height)
+  }
+
+  /// Upper clock rate divided by lower clock rate, minus one.
+  public var upperRateExcess: Double {
+    Field.excess(inner: body.baseRadius, height: height, gm: body.gm)
+  }
+
+  public func upperGain(lowerSeconds: Double) -> Double { upperRateExcess * lowerSeconds }
+
+  /// Fractional change from the emitted frequency, retaining precision near Earth.
+  public func receivedFrequencyShift(fromUpper: Bool) -> Double {
+    let excess = upperRateExcess
+    return fromUpper ? excess : -excess / (1 + excess)
+  }
+
+  /// Receiver interval minus sender interval, for pulses emitted once per local second.
+  public func receivedIntervalChange(fromUpper: Bool) -> Double {
+    let excess = upperRateExcess
+    return fromUpper ? -excess / (1 + excess) : excess
+  }
+}
+
+public enum OrbitPreset: String, CaseIterable {
+  case mercury
+  case compact
+
+  public static let reference = Orbit(k: 0)
+  private static let solarOrbit = Orbit(k: Orbit.mercury)
+  private static let compactOrbit = Orbit(k: 0.018, turns: 12)
+
+  public var orbit: Orbit { self == .mercury ? Self.solarOrbit : Self.compactOrbit }
+
+  public func displayedAdvance(_ radians: Double) -> Double {
+    let degrees = radians * 180 / .pi
+    return self == .mercury ? degrees * 3600 * 36525 / 87.969 : degrees
+  }
+}
+
+extension Orbit {
+  /// Interpolate azimuth between successive closest approaches.
+  public func angle(atCycle cycle: Double) -> Double {
+    let last = periapses.count - 1
+    guard last >= 1 else { return 0 }
+    let position = min(Double(last), max(0, cycle))
+    let index = min(last - 1, Int(position))
+    let fraction = position - Double(index)
+    return periapses[index] + fraction * (periapses[index + 1] - periapses[index])
+  }
+
+  public func radius(atAngle angle: Double) -> Double {
+    let last = points.count - 1
+    guard last >= 1 else { return points[0].radius }
+    let position = min(Double(last), max(0, angle / points[1].angle))
+    let index = min(last - 1, Int(position))
+    return points[index].radius
+      + (position - Double(index)) * (points[index + 1].radius - points[index].radius)
+  }
+
+  /// Closest-approach direction relative to the first one, with whole revolutions removed.
+  public func accumulatedAdvance(after cycles: Int) -> Double {
+    let completed = max(0, min(cycles, periapses.count - 1))
+    return periapses[completed] - Double(completed) * 2 * .pi
+  }
+}

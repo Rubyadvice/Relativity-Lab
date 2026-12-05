@@ -154,12 +154,11 @@ struct EclipseView: View {
           Text(number(angle, 2) + "″").font(.system(size: 36, design: .serif)).monospacedDigit()
         }
         Spacer()
-        Picker("Perspective", selection: $geometry) {
-          Text("Observe").tag(false)
-          Text("Geometry").tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 185)
+        GlassSelection("Perspective", selection: $geometry, options: [false, true]) {
+          $0 ? "Geometry" : "Observe"
+        }
       }.padding(24).background(Color(white: 0.075))
-    }.background(Color.black).preferredColorScheme(.dark)
+    }.background(Color.black)
       .onExitCommand(perform: close)
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: geometry)
   }

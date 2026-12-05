@@ -97,16 +97,16 @@ struct Studio: View {
         case .intuition:
           Text(
             "Release a bead in a windowless cabin. What could an observer infer from its motion?")
-          Picker("Cabin", selection: $falling) {
-            Text("Supported near Earth").tag(false)
-            Text("Freely falling").tag(true)
-          }.pickerStyle(.segmented)
+          GlassSelection("Cabin", selection: $falling, options: [false, true]) {
+            $0 ? "Freely falling" : "Supported near Earth"
+          }
           Canvas { ctx, size in
             let cabin = CGRect(x: size.width / 2 - 85, y: 12, width: 170, height: 164)
-            ctx.stroke(Path(roundedRect: cabin, cornerRadius: 8), with: .color(aqua), lineWidth: 2)
+            ctx.stroke(
+              Path(roundedRect: cabin, cornerRadius: 8), with: .color(labInk), lineWidth: 2)
             let drop = falling ? 0 : 4.905 * time * time
             let bead = CGRect(x: size.width / 2 - 7, y: 36 + drop * 95, width: 14, height: 14)
-            ctx.fill(Path(ellipseIn: bead), with: .color(amber))
+            ctx.fill(Path(ellipseIn: bead), with: .color(labWarm))
           }.frame(height: 190).background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
             .accessibilityHidden(true)
           Slider(value: $time, in: 0...0.5) { Text("Seconds after release") }
@@ -125,19 +125,19 @@ struct Studio: View {
             ForEach(terms.indices, id: \.self) { i in
               if i == 2 { Text("=") }
               Button(terms[i].0) { term = i }.font(.title2.monospaced()).tint(
-                term == i ? aqua : nil
+                term == i ? labInk : nil
               ).buttonStyle(.bordered)
             }
           }
           Text(terms[term].1).font(.title2)
           Text(terms[term].2)
-          Text("Metric → connection → curvature → field equation").foregroundStyle(aqua)
+          Text("Metric → connection → curvature → field equation").foregroundStyle(labInk)
           Text(
             "Given matter, boundary and initial conditions, solve for the metric. With that metric, the geodesic equation predicts the path of a freely falling test body."
           )
         case .derivation:
           Text("Reconstruct the field equation from its assumptions using modern notation.")
-          ProgressView(value: Double(step + 1), total: Double(stages.count)).tint(aqua)
+          ProgressView(value: Double(step + 1), total: Double(stages.count)).tint(labInk)
           Text("Step " + String(step + 1) + " of 6 · " + stages[step].0).font(.title2)
           formula(stages[step].1)
           Text(stages[step].2)
@@ -156,12 +156,10 @@ struct Studio: View {
           Text(
             "Follow the changing equation from the 1913 proposal through the four Berlin Academy presentations of November 1915."
           )
-          HStack {
-            ForEach(milestones.indices, id: \.self) { i in
-              if i > 0 { Image(systemName: "chevron.right").foregroundStyle(.secondary) }
-              Button(milestones[i].0) { epoch = i }.buttonStyle(.bordered).tint(
-                i == epoch ? aqua : nil)
-            }
+          GlassSelection(
+            "Historical milestone", selection: $epoch, options: Array(milestones.indices)
+          ) {
+            milestones[$0].0
           }
           Text(milestones[epoch].1).font(.title2)
           formula(milestones[epoch].2)
@@ -177,7 +175,7 @@ struct Studio: View {
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
   private func formula(_ text: String) -> some View {
-    Text(text).font(.title3.monospaced()).foregroundStyle(aqua).padding().frame(
+    Text(text).font(.title3.monospaced()).foregroundStyle(labInk).padding().frame(
       maxWidth: .infinity, alignment: .leading
     ).background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
   }

@@ -208,7 +208,7 @@ struct AtlasView: View {
               item.curves[j].0 + "   "
                 + item.curves[j].1(x).formatted(.number.precision(.significantDigits(1...5))))
           }
-          Text(item.law).font(.body.monospaced()).foregroundStyle(aqua)
+          Text(item.law).font(.body.monospaced()).foregroundStyle(labInk)
           Text(item.reason)
         } else if topic == .equivalence {
           Studio(page: .intuition).frame(minHeight: 520)
@@ -243,16 +243,16 @@ private struct BasisDiagram: View {
       }
       for n in -8...8 {
         let i = Double(n)
-        line(point(i, -5), point(i, 5), aqua.opacity(0.28))
-        line(point(-10, i), point(10, i), aqua.opacity(0.28))
+        line(point(i, -5), point(i, 5), labInk.opacity(0.35))
+        line(point(-10, i), point(10, i), labInk.opacity(0.35))
       }
-      line(origin, point(1, 0), aqua, 3)
-      line(origin, point(0, 1), aqua, 3)
+      line(origin, point(1, 0), labInk, 3)
+      line(origin, point(0, 1), labInk, 3)
       let end = point(topic == .coordinates ? 1 - parameter : 1, 1)
-      line(origin, end, amber, 3)
+      line(origin, end, labWarm, 3)
       ctx.fill(
         Path(ellipseIn: CGRect(x: end.x - 4, y: end.y - 4, width: 8, height: 8)),
-        with: .color(amber))
+        with: .color(labWarm))
     }.frame(height: 125).background(.quaternary, in: RoundedRectangle(cornerRadius: 8)).clipped()
       .accessibilityHidden(true)
   }

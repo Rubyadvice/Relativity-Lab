@@ -97,3 +97,48 @@ extension PhysicsTests {
     XCTAssertEqual(drop.transverse, 1)
   }
 }
+
+extension PhysicsTests {
+  func testPulseRedshiftAndClockGain() {
+    let earth = GravitationalClocks(body: .earth, height: 100)
+    XCTAssertEqual(earth.upperGain(lowerSeconds: 86_400) * 1e9, 0.944, accuracy: 0.002)
+    XCTAssertLessThan(earth.receivedFrequencyShift(fromUpper: false), 0)
+    XCTAssertGreaterThan(earth.receivedIntervalChange(fromUpper: false), 0)
+    let strong = GravitationalClocks(body: .compactStar, height: 10_000)
+    let up = strong.receivedFrequencyShift(fromUpper: false)
+    let down = strong.receivedFrequencyShift(fromUpper: true)
+    XCTAssertEqual((1 + up) * (1 + down), 1, accuracy: 1e-12)
+    XCTAssertEqual(down, strong.receivedIntervalChange(fromUpper: false), accuracy: 1e-12)
+    XCTAssertEqual(up, strong.receivedIntervalChange(fromUpper: true), accuracy: 1e-12)
+    for body in GravitationalClocks.Body.allCases {
+      let level = GravitationalClocks(body: body, height: 0)
+      XCTAssertEqual(level.receivedFrequencyShift(fromUpper: false), 0)
+      XCTAssertEqual(level.receivedFrequencyShift(fromUpper: true), 0)
+      XCTAssertEqual(level.upperGain(lowerSeconds: 86_400), 0)
+    }
+  }
+}
+
+extension PhysicsTests {
+  func testPerihelionPlaybackAndReference() {
+    let mercury = OrbitPreset.mercury.orbit
+    let reference = OrbitPreset.reference
+    XCTAssertEqual(mercury.angle(atCycle: 0), 0)
+    XCTAssertEqual(mercury.angle(atCycle: 1), mercury.periapses[1], accuracy: 1e-12)
+    XCTAssertEqual(
+      mercury.angle(atCycle: 1.5),
+      (mercury.periapses[1] + mercury.periapses[2]) / 2, accuracy: 1e-12)
+    XCTAssertEqual(mercury.radius(atAngle: 0), mercury.points[0].radius, accuracy: 1e-12)
+    XCTAssertEqual(
+      mercury.radius(atAngle: mercury.angle(atCycle: 8)),
+      mercury.points[0].radius, accuracy: 1e-8)
+    XCTAssertEqual(mercury.accumulatedAdvance(after: 0), 0)
+    XCTAssertEqual(
+      mercury.accumulatedAdvance(after: 8),
+      8 * mercury.advance, accuracy: 1e-9)
+    XCTAssertEqual(reference.accumulatedAdvance(after: 8), 0, accuracy: 1e-8)
+    XCTAssertGreaterThan(
+      OrbitPreset.compact.orbit.accumulatedAdvance(after: 1),
+      mercury.accumulatedAdvance(after: 1))
+  }
+}

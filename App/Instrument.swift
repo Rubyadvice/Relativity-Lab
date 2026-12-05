@@ -1,23 +1,18 @@
 import RelativityPhysics
 import SwiftUI
 
-private let mercuryOrbit = Orbit(k: Orbit.mercury)
-private let compactOrbit = Orbit(k: 0.018, turns: 12)
-private let classical = Orbit(k: 0)
+private let classical = OrbitPreset.reference
 struct Instrument: View {
   let lab: Lab
   @Binding var s: Settings
-  private var orbit: Orbit { s.compact ? compactOrbit : mercuryOrbit }
-  private var clockRadius: Double { s.compact ? 15000 : 6_371_000 }
-  private var gm: Double { s.compact ? 1.858e20 : Field.earthGM }
-  private var gain: Double { Field.excess(inner: clockRadius, height: s.height, gm: gm) }
+  private var orbit: Orbit { (s.compact ? OrbitPreset.compact : .mercury).orbit }
+  private var clockModel: GravitationalClocks {
+    GravitationalClocks(body: s.compact ? .compactStar : .earth, height: s.height)
+  }
+  private var gain: Double { clockModel.upperRateExcess }
   private var time: Double { -2 + 8 * s.progress }
   private var seconds: Double { s.progress * 0.2 / sqrt(Field.tide(radius: s.radius * 1000)) }
-  private var angle: Double {
-    let cycles = s.progress * 8
-    let n = min(7, Int(cycles))
-    return orbit.periapses[n] + (cycles - Double(n)) * (orbit.periapses[n + 1] - orbit.periapses[n])
-  }
+  private var angle: Double { orbit.angle(atCycle: s.progress * 8) }
   func control(
     _ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>, digits: Int = 0
   ) -> some View {
@@ -38,24 +33,21 @@ struct Instrument: View {
     VStack(alignment: .leading, spacing: 12) {
       switch lab {
       case .train:
-        Picker("Frame", selection: $s.trainFrame) {
-          Text("Platform").tag(false)
-          Text("Train").tag(true)
-        }.pickerStyle(.segmented)
+        GlassSelection("Frame", selection: $s.trainFrame, options: [false, true]) {
+          $0 ? "Train" : "Platform"
+        }
         control("Train speed · v/c", $s.beta, 0...0.8, digits: 2)
       case .cloud: control("Release radius · km", $s.radius, 6372...20000)
       case .clocks:
-        Picker("Body", selection: $s.compact) {
-          Text("Earth").tag(false)
-          Text("Compact star").tag(true)
-        }.pickerStyle(.segmented)
+        GlassSelection("Body", selection: $s.compact, options: [false, true]) {
+          $0 ? "Compact star" : "Earth"
+        }
         control("Height difference · m", $s.height, 0...10000)
         Toggle("Send pulses from upper clock", isOn: $s.reverse)
       case .orbit:
-        Picker("Orbit", selection: $s.compact) {
-          Text("Mercury").tag(false)
-          Text("Compact orbit").tag(true)
-        }.pickerStyle(.segmented)
+        GlassSelection("Orbit", selection: $s.compact, options: [false, true]) {
+          $0 ? "Compact orbit" : "Mercury"
+        }
         Toggle("Overlay Newtonian orbit", isOn: $s.overlay)
       }
       Canvas { context, size in
@@ -70,7 +62,7 @@ struct Instrument: View {
       }.frame(height: 260).background(
         Color(red: 0.085, green: 0.12, blue: 0.15), in: RoundedRectangle(cornerRadius: 10)
       ).clipped().accessibilityHidden(true)
-      Text(readout).font(.system(.body, design: .monospaced)).foregroundStyle(aqua).textSelection(
+      Text(readout).font(.system(.body, design: .monospaced)).foregroundStyle(labInk).textSelection(
         .enabled)
       Text(note).foregroundStyle(.secondary).font(.callout)
     }
@@ -89,7 +81,8 @@ struct Instrument: View {
       let delta = elapsed * gain
       return "Lower clock  " + number(elapsed, 2) + " s     Upper gains  "
         + (s.compact ? number(delta, 4) + " s" : number(delta * 1e9, 4) + " ns")
-        + "\nReceived / emitted frequency  " + number(s.reverse ? 1 + gain : 1 / (1 + gain), 16)
+        + "\nReceived / emitted frequency  "
+        + number(1 + clockModel.receivedFrequencyShift(fromUpper: s.reverse), 16)
     case .orbit:
       return "Radial cycles  " + number(s.progress * 8) + "     Mean advance  "
         + (s.compact
@@ -181,7 +174,7 @@ struct Instrument: View {
       p.label(upper ? "Upper clock" : "Lower clock", 0.045, y - 0.12, color)
       p.label(number(elapsed, 6) + " s", 0.045, y + 0.03)
       let sender = upper == s.reverse
-      let rate = sender ? 1 : (s.reverse ? 1 + gain : 1 / (1 + gain))
+      let rate = sender ? 1 : (1 + clockModel.receivedFrequencyShift(fromUpper: s.reverse))
       // Last ten local seconds of a steady stream, phase aligned at the start of observation.
       for i in 0...12 {
         let age = (Double(i) + (elapsed * rate).truncatingRemainder(dividingBy: 1)) / rate

@@ -78,14 +78,12 @@ struct ImmersiveTrain: View {
           Slider(value: $speed, in: 0...0.8, step: 0.01).accessibilityLabel("Train speed")
         }.frame(minWidth: 130, maxWidth: 205)
         Spacer()
-        Picker("Reference frame", selection: $trainFrame) {
-          Text("Platform").tag(false)
-          Text("Train").tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 170)
-        Picker("Display", selection: $spacetime) {
-          Text("Scene").tag(false)
-          Text("Spacetime").tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 180)
+        GlassSelection("Reference frame", selection: $trainFrame, options: [false, true]) {
+          $0 ? "Train" : "Platform"
+        }
+        GlassSelection("Display", selection: $spacetime, options: [false, true]) {
+          $0 ? "Spacetime" : "Scene"
+        }
       }
       HStack(spacing: 16) {
         Button {

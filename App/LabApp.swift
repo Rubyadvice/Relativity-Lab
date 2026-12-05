@@ -2,6 +2,12 @@ import Combine
 import RelativityPhysics
 import SwiftUI
 
+enum Workspace: Hashable {
+  case explanation, atlas, foundations
+  case studio(Perspective)
+  case lab(Lab)
+}
+
 enum Mode: String, CaseIterable {
   case guide = "Guided"
   case sandbox = "Sandbox"
@@ -19,7 +25,9 @@ func number(_ n: Double, _ digits: Int = 2) -> String {
 }
 @main struct LabApp: App {
   var body: some Scene {
-    WindowGroup("Relativity Lab") { LabWindow() }.defaultSize(width: 1140, height: 830)
+    WindowGroup("Relativity Lab") { LabWindow() }
+      .windowToolbarStyle(.unified)
+      .defaultSize(width: 1140, height: 830)
   }
 }
 struct LabWindow: View {
@@ -45,6 +53,24 @@ struct LabWindow: View {
   @State private var immersiveCabin =
     UserDefaults.standard.string(forKey: "recentExperiment") == "Falling cabin"
   @State private var cabinFromReader = false
+  @AppStorage("redshiftBody") private var redshiftBody = GravitationalClocks.Body.earth
+  @AppStorage("redshiftHeight") private var redshiftHeight = 100.0
+  @AppStorage("redshiftFromUpper") private var redshiftFromUpper = false
+  @AppStorage("redshiftTiming") private var redshiftTiming = false
+  @AppStorage("readerRedshiftBody") private var readerRedshiftBody = GravitationalClocks.Body.earth
+  @AppStorage("readerRedshiftHeight") private var readerRedshiftHeight = -1.0
+  @State private var immersiveRedshift =
+    UserDefaults.standard.string(forKey: "recentExperiment") == "Gravitational redshift"
+  @State private var redshiftFromReader = false
+  @AppStorage("immersiveOrbitPreset") private var orbitPreset = OrbitPreset.mercury
+  @AppStorage("immersiveOrbitCycle") private var orbitCycle = 0.0
+  @AppStorage("immersiveOrbitCloseUp") private var orbitCloseUp = false
+  @AppStorage("immersiveOrbitNewtonian") private var orbitNewtonian = true
+  @AppStorage("readerOrbitPreset") private var readerOrbitPreset = OrbitPreset.mercury
+  @AppStorage("readerOrbitCycles") private var readerOrbitCycles = -1
+  @State private var immersiveMercury =
+    UserDefaults.standard.string(forKey: "recentExperiment") == "Immersive Mercury"
+  @State private var mercuryFromReader = false
   @State private var gallery = false
   @State private var readingExperiment = false
   @State private var readerJump = 0
@@ -57,11 +83,9 @@ struct LabWindow: View {
     return Dictionary(
       uniqueKeysWithValues: Lab.allCases.map { ($0, saved[$0.rawValue] ?? Settings()) })
   }()
-  @State private var explanation = false
-  @State private var atlas = false
+  @State private var workspace: Workspace? = .lab(
+    Lab(rawValue: UserDefaults.standard.string(forKey: "recentExperiment") ?? "") ?? .train)
   @State private var atlasTopic = AtlasTopic.equivalence
-  @State private var perspective: Perspective?
-  @State private var origins = false
   @State private var topic = Origin.measurements
   @State private var playing = false
   @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -69,270 +93,200 @@ struct LabWindow: View {
   var body: some View {
     let state = Binding(get: { states[lab]! }, set: { states[lab] = $0 })
     NavigationSplitView {
-      List {
+      List(selection: $workspace) {
         Section("Reading") {
-          Button {
-            playing = false
-            origins = false
-            perspective = nil
-            atlas = false
-            explanation = true
-          } label: {
-            Label("Explanation", systemImage: "text.book.closed")
-          }.buttonStyle(.plain).foregroundStyle(explanation ? aqua : .primary)
-        }
-        Section("Concept Atlas") {
-          Button {
-            explanation = false
-            playing = false
-            origins = false
-            perspective = nil
-            atlas = true
-          } label: {
-            Label("Explore concepts", systemImage: "map")
-          }.buttonStyle(.plain).foregroundStyle(atlas ? aqua : .primary)
-        }
-        Section("Foundations") {
-          Button {
-            explanation = false
-            atlas = false
-            perspective = nil
-            origins = true
-            playing = false
-          } label: {
-            Label("Origins and Derivations", systemImage: "book.pages")
-          }.buttonStyle(.plain).foregroundStyle(origins ? aqua : .primary)
+          sidebarRow("Explanation", icon: "text.book.closed", workspace: .explanation)
+          sidebarRow("Origins and Derivations", icon: "book.pages", workspace: .foundations)
+          sidebarRow("Explore concepts", icon: "map", workspace: .atlas)
         }
         Section("Field Equation Studio") {
           ForEach(Perspective.allCases, id: \.self) { item in
-            Button {
-              explanation = false
-              playing = false
-              origins = false
-              atlas = false
-              perspective = item
-            } label: {
-              Label(item.rawValue, systemImage: item.icon)
-            }.buttonStyle(.plain).foregroundStyle(perspective == item ? aqua : .primary)
+            sidebarRow(item.rawValue, icon: item.icon, workspace: .studio(item))
           }
         }
-        Section("Experiments") {
-          Button("Light bending") { openEclipse() }
-          Button("Immersive train") { openTrain() }
-          Button("The Falling Cabin") { openCabin() }
-
+        Section("Immersive Experiments") {
+          Button(action: openEclipse) { Label("Light bending", systemImage: "sun.horizon") }
           ForEach(Lab.allCases) { item in
             Button {
-              explanation = false
-              atlas = false
-              perspective = nil
-              origins = false
-              recent = item.rawValue
-              lab = item
-              playing = false
+              openImmersive(item)
             } label: {
-              Label(item.rawValue, systemImage: item.icon).frame(
-                maxWidth: .infinity, alignment: .leading
-              ).padding(.vertical, 7)
-            }.buttonStyle(.plain).foregroundStyle(
-              !explanation && !atlas && perspective == nil && !origins && item == lab
-                ? aqua : .primary)
+              Label(immersiveSidebarTitle(for: item), systemImage: item.icon)
+            }
+          }
+        }.buttonStyle(.plain)
+        Section("Guided Labs") {
+          ForEach(Lab.allCases) { item in
+            sidebarRow(item.rawValue, icon: item.icon, workspace: .lab(item))
           }
         }
-      }.navigationSplitViewColumnWidth(min: 210, ideal: 230)
+      }
+      .listStyle(.sidebar)
+      .navigationSplitViewColumnWidth(min: 225, ideal: 260, max: 320)
     } detail: {
-      if explanation {
-        VStack(spacing: 0) {
-          HStack {
-            Button("Light-bending figure") { readerJump += 1 }
-            Spacer()
-          }.padding(.horizontal, 18).padding(.vertical, 8)
-          Divider()
-          ExplanationReader(measurement: readerImpact, jump: readerJump) {
-            readingExperiment = true
-            impact = readerImpact > 0 ? readerImpact : 1
-            eclipse = true
-          }
-        }
-      } else if atlas {
-        AtlasView(topic: $atlasTopic)
-      } else if let perspective {
-        Studio(page: perspective)
-      } else if origins {
-        OriginsReader(
-          topic: $topic, measuredTrainSpeed: readerTrainSpeed,
-          measuredCabinTime: readerCabinElapsed, measuredCabinFreeFall: readerCabinFreeFall
-        ) { destination in
-          if destination == .train {
-            openTrain(fromReader: true)
-          } else if destination == .cloud {
-            openCabin(fromReader: true)
-          } else {
-            lab = destination
-            mode = .sandbox
-            origins = false
-          }
-        }
-      } else {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 16) {
-            Picker("Workspace", selection: $mode) {
-              ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
-            }.pickerStyle(.segmented).labelsHidden().frame(width: 280)
-            Text(mode == .reader ? lab.chapter : lab.rawValue).font(
-              .system(size: 32, weight: .medium, design: .serif))
-            if mode == .reader {
-              Text(lab.reading).font(.title3).lineSpacing(6)
-              Text(lab.equation).font(.body.monospaced()).lineSpacing(5).padding().background(
-                .quaternary, in: RoundedRectangle(cornerRadius: 10))
-              Text(lab.source).foregroundStyle(.secondary)
-              Button("Explore this experiment") { mode = .sandbox }
-            } else {
-              if mode == .guide {
-                Text(lab.question)
-                HStack {
-                  ForEach(lab.choices, id: \.self) { option in
-                    Button(option) { state.wrappedValue.prediction = option }.tint(
-                      state.wrappedValue.prediction == option ? aqua : nil
-                    ).buttonStyle(.borderedProminent)
-                  }
-                  Button(state.wrappedValue.reveal ? "Hide explanation" : "Explain") {
-                    state.wrappedValue.reveal.toggle()
-                  }
-                }
-                if state.wrappedValue.reveal { Text(lab.explanation).foregroundStyle(aqua) }
-              }
-              Instrument(lab: lab, s: state)
-              HStack {
-                Button(playing ? "Pause" : "Play") {
-                  if state.wrappedValue.progress >= 1 { state.wrappedValue.progress = 0 }
-                  playing.toggle()
-                }.keyboardShortcut(.space, modifiers: []).disabled(reduceMotion)
-                Button("Step") {
-                  playing = false
-                  state.wrappedValue.progress = min(
-                    1, state.wrappedValue.progress + (lab == .orbit ? 0.125 : 0.025))
-                }.keyboardShortcut(.rightArrow, modifiers: [])
-                Button("Replay") {
-                  state.wrappedValue.progress = 0
-                  playing = !reduceMotion
-                }
-                Slider(value: state.progress, in: 0...1, onEditingChanged: { _ in playing = false })
-                  .accessibilityLabel("Experiment progress")
+      ZStack {
+        Group {
+          if workspace == .explanation {
+            VStack(spacing: 0) {
+              ExplanationReader(measurement: readerImpact, jump: readerJump) {
+                readingExperiment = true
+                impact = readerImpact > 0 ? readerImpact : 1
+                eclipse = true
               }
             }
-          }.padding(28).frame(maxWidth: 1050, alignment: .leading)
-        }.background(Color(red: 0.064, green: 0.085, blue: 0.11))
+          } else if workspace == .atlas {
+            AtlasView(topic: $atlasTopic)
+          } else if case .studio(let perspective) = workspace {
+            Studio(page: perspective)
+          } else if workspace == .foundations {
+            OriginsReader(
+              topic: $topic, measuredTrainSpeed: readerTrainSpeed,
+              measuredCabinTime: readerCabinElapsed, measuredCabinFreeFall: readerCabinFreeFall,
+              measuredRedshift: readerRedshiftHeight >= 0
+                ? GravitationalClocks(body: readerRedshiftBody, height: readerRedshiftHeight)
+                : nil,
+              measuredOrbitPreset: readerOrbitPreset, measuredOrbitCycles: readerOrbitCycles
+            ) { destination in
+              openImmersive(destination, fromReader: true)
+            }
+          } else {
+            ScrollView {
+              VStack(alignment: .leading, spacing: 16) {
+                GlassSelection("Workspace", selection: $mode, options: Mode.allCases) {
+                  $0.rawValue
+                }
+                Text(mode == .reader ? lab.chapter : lab.rawValue).font(
+                  .system(size: 32, weight: .medium, design: .serif))
+                if mode == .reader {
+                  Text(lab.reading).font(.title3).lineSpacing(6)
+                  Text(lab.equation).font(.body.monospaced()).lineSpacing(5).padding().background(
+                    .quaternary, in: RoundedRectangle(cornerRadius: 10))
+                  Text(lab.source).foregroundStyle(.secondary)
+                  Button("Explore this experiment") { mode = .sandbox }
+                } else {
+                  if mode == .guide {
+                    Text(lab.question)
+                    HStack {
+                      ForEach(lab.choices, id: \.self) { option in
+                        Button(option) { state.wrappedValue.prediction = option }.tint(
+                          state.wrappedValue.prediction == option ? labInk : nil
+                        ).buttonStyle(.borderedProminent)
+                      }
+                      Button(state.wrappedValue.reveal ? "Hide explanation" : "Explain") {
+                        state.wrappedValue.reveal.toggle()
+                      }
+                    }
+                    if state.wrappedValue.reveal { Text(lab.explanation).foregroundStyle(labInk) }
+                  }
+                  Instrument(lab: lab, s: state)
+                  HStack {
+                    Button(playing ? "Pause" : "Play") {
+                      if state.wrappedValue.progress >= 1 { state.wrappedValue.progress = 0 }
+                      playing.toggle()
+                    }.keyboardShortcut(.space, modifiers: []).disabled(reduceMotion)
+                    Button("Step") {
+                      playing = false
+                      state.wrappedValue.progress = min(
+                        1, state.wrappedValue.progress + (lab == .orbit ? 0.125 : 0.025))
+                    }.keyboardShortcut(.rightArrow, modifiers: [])
+                    Button("Replay") {
+                      state.wrappedValue.progress = 0
+                      playing = !reduceMotion
+                    }
+                    Slider(
+                      value: state.progress, in: 0...1, onEditingChanged: { _ in playing = false }
+                    )
+                    .accessibilityLabel("Experiment progress")
+                  }
+                }
+              }.padding(28).frame(maxWidth: 1050, alignment: .leading)
+            }.background(Color(nsColor: .windowBackgroundColor))
+          }
+        }
+        .opacity(overlayVisible ? 0 : 1)
+        .allowsHitTesting(!overlayVisible)
+        .accessibilityHidden(overlayVisible)
+        Group {
+          if eclipse {
+            EclipseView(impact: $impact, geometry: $geometry, fromReader: readingExperiment) {
+              if !readingExperiment { gallery = true }
+              closeImmersive()
+            }
+          } else if immersiveTrain {
+            ImmersiveTrain(
+              speed: $trainSpeed, platformTime: $trainTime, trainFrame: $movingFrame,
+              spacetime: $trainSpacetime, fromReader: trainFromReader
+            ) {
+              if !trainFromReader { gallery = true }
+              closeImmersive()
+            }
+          } else if immersiveCabin {
+            ImmersiveCabin(
+              freeFall: $cabinFreeFall, elapsed: $cabinElapsed, geometry: $cabinGeometry,
+              fromReader: cabinFromReader
+            ) {
+              if !cabinFromReader { gallery = true }
+              closeImmersive()
+            }
+          } else if immersiveRedshift {
+            ImmersiveRedshift(
+              bodyModel: $redshiftBody, height: $redshiftHeight, fromUpper: $redshiftFromUpper,
+              timing: $redshiftTiming, fromReader: redshiftFromReader
+            ) {
+              if !redshiftFromReader { gallery = true }
+              closeImmersive()
+            }
+          } else if immersiveMercury {
+            ImmersiveMercury(
+              preset: $orbitPreset, cycle: $orbitCycle, closeUp: $orbitCloseUp,
+              newtonian: $orbitNewtonian, fromReader: mercuryFromReader
+            ) {
+              if !mercuryFromReader { gallery = true }
+              closeImmersive()
+            }
+          }
+        }.environment(\.colorScheme, .dark)
+        if gallery {
+          ExperimentGallery(
+            close: { gallery = false }, openEclipse: openEclipse,
+            openExperiment: { openImmersive($0) },
+            openWorkspace: {
+              workspace = $0
+              gallery = false
+            })
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .clipped()
+    }
+    .toolbar {
+      ToolbarItemGroup(placement: .primaryAction) {
+        if workspace == .explanation && !overlayVisible {
+          Button {
+            readerJump += 1
+          } label: {
+            Label("Light-bending figure", systemImage: "sun.horizon")
+          }
+        }
+        Button {
+          if gallery { gallery = false } else { openGallery() }
+        } label: {
+          Label(
+            gallery ? "Close gallery" : "Experiment Gallery",
+            systemImage: gallery ? "xmark" : "square.grid.2x2")
+        }
       }
     }
-    .allowsHitTesting(!eclipse && !immersiveTrain && !immersiveCabin && !gallery)
-    .accessibilityHidden(eclipse || immersiveTrain || immersiveCabin || gallery)
-    .overlay {
-      if eclipse {
-        EclipseView(impact: $impact, geometry: $geometry, fromReader: readingExperiment) {
-          if readingExperiment {
-            readerImpact = impact
-            readingExperiment = false
-          } else {
-            gallery = true
-          }
-          eclipse = false
-        }
-      } else if immersiveTrain {
-        ImmersiveTrain(
-          speed: $trainSpeed, platformTime: $trainTime, trainFrame: $movingFrame,
-          spacetime: $trainSpacetime, fromReader: trainFromReader
-        ) {
-          if trainFromReader {
-            readerTrainSpeed = trainSpeed
-            trainFromReader = false
-          } else {
-            gallery = true
-          }
-          immersiveTrain = false
-        }
-      } else if immersiveCabin {
-        ImmersiveCabin(
-          freeFall: $cabinFreeFall, elapsed: $cabinElapsed, geometry: $cabinGeometry,
-          fromReader: cabinFromReader
-        ) {
-          if cabinFromReader {
-            readerCabinElapsed = cabinElapsed
-            readerCabinFreeFall = cabinFreeFall
-            cabinFromReader = false
-          } else {
-            gallery = true
-          }
-          immersiveCabin = false
-        }
-      } else if gallery {
-        VStack(alignment: .leading, spacing: 18) {
-          Text("All experiments").font(.system(.largeTitle, design: .serif))
-          Button {
-            openEclipse()
-          } label: {
-            HStack {
-              if let artwork = EclipseArtwork.image {
-                artwork.resizable().scaledToFill().frame(width: 180, height: 92).clipped()
-              }
-              Text("Light bending").font(.title2)
-              Spacer()
-              Image(systemName: "arrow.right")
-            }.padding(8)
-          }.buttonStyle(.bordered)
-          LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            ForEach(Lab.allCases) { item in
-              Button {
-                if item == .train {
-                  openTrain()
-                } else if item == .cloud {
-                  openCabin()
-                } else {
-                  clearSections()
-                  lab = item
-                  recent = item.rawValue
-                  gallery = false
-                }
-              } label: {
-                HStack(spacing: 12) {
-                  if item == .cloud, let artwork = CabinArtwork.image {
-                    artwork.resizable().scaledToFill().frame(width: 88, height: 52).clipped()
-                  } else if item == .train, let artwork = TrainArtwork.image {
-                    artwork.resizable().scaledToFill().frame(width: 88, height: 52).clipped()
-                  }
-                  Label(
-                    item == .cloud ? "The Falling Cabin" : item.rawValue, systemImage: item.icon)
-                }.frame(maxWidth: .infinity, minHeight: 68)
-              }.buttonStyle(.bordered)
-            }
-          }
-          Divider()
-          HStack {
-            Button("Explanation") {
-              clearSections()
-              explanation = true
-              gallery = false
-            }
-            Button("Explore concepts") {
-              clearSections()
-              atlas = true
-              gallery = false
-            }
-            Button("Origins and Derivations") {
-              clearSections()
-              origins = true
-              gallery = false
-            }
-            Button("Field Equation Studio") {
-              clearSections()
-              perspective = .intuition
-              gallery = false
-            }
-          }
-        }.padding(40).frame(maxWidth: .infinity, maxHeight: .infinity).background(
-          Color(red: 0.055, green: 0.075, blue: 0.09))
+    .frame(minWidth: 890, minHeight: 620)
+    .onChange(of: workspace) { _, value in
+      guard value != nil else { return }
+      closeImmersive()
+      gallery = false
+      playing = false
+      if case .lab(let selected) = value {
+        lab = selected
+        recent = selected.rawValue
       }
-    }.preferredColorScheme(.dark).frame(minWidth: 890, minHeight: 620)
+    }
     .onDisappear { saveSettings() }
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
@@ -352,14 +306,67 @@ struct LabWindow: View {
       UserDefaults.standard.set(data, forKey: "labSettings")
     }
   }
-  private func clearSections() {
-    explanation = false
-    atlas = false
-    origins = false
-    perspective = nil
-    playing = false
+  private var overlayVisible: Bool {
+    eclipse || immersiveTrain || immersiveCabin || immersiveRedshift || immersiveMercury || gallery
   }
+
+  private func sidebarRow(_ title: String, icon: String, workspace destination: Workspace)
+    -> some View
+  {
+    Button {
+      closeImmersive()
+      gallery = false
+      workspace = destination
+    } label: {
+      Label(title, systemImage: icon)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }.buttonStyle(.plain).tag(destination)
+  }
+
+  private func immersiveSidebarTitle(for item: Lab) -> String {
+    switch item {
+    case .train: "Immersive train"
+    case .orbit: "Immersive Mercury"
+    default: galleryTitle(for: item)
+    }
+  }
+
+  private func closeImmersive() {
+    if readingExperiment { readerImpact = impact }
+    if trainFromReader { readerTrainSpeed = trainSpeed }
+    if cabinFromReader {
+      readerCabinElapsed = cabinElapsed
+      readerCabinFreeFall = cabinFreeFall
+    }
+    if redshiftFromReader {
+      readerRedshiftBody = redshiftBody
+      readerRedshiftHeight = redshiftHeight
+    }
+    if mercuryFromReader {
+      readerOrbitPreset = orbitPreset
+      readerOrbitCycles = Int(orbitCycle)
+    }
+    readingExperiment = false
+    trainFromReader = false
+    cabinFromReader = false
+    redshiftFromReader = false
+    mercuryFromReader = false
+    eclipse = false
+    immersiveTrain = false
+    immersiveCabin = false
+    immersiveRedshift = false
+    immersiveMercury = false
+  }
+
+  private func openGallery() {
+    closeImmersive()
+    playing = false
+    gallery = true
+  }
+
   private func openTrain(fromReader: Bool = false) {
+    closeImmersive()
     playing = false
     gallery = false
     trainFromReader = fromReader
@@ -368,6 +375,7 @@ struct LabWindow: View {
   }
 
   private func openCabin(fromReader: Bool = false) {
+    closeImmersive()
     playing = false
     gallery = false
     cabinFromReader = fromReader
@@ -375,7 +383,35 @@ struct LabWindow: View {
     immersiveCabin = true
   }
 
+  private func openRedshift(fromReader: Bool = false) {
+    closeImmersive()
+    playing = false
+    gallery = false
+    redshiftFromReader = fromReader
+    if !fromReader { recent = "Gravitational redshift" }
+    immersiveRedshift = true
+  }
+
+  private func openImmersive(_ experiment: Lab, fromReader: Bool = false) {
+    switch experiment {
+    case .train: openTrain(fromReader: fromReader)
+    case .cloud: openCabin(fromReader: fromReader)
+    case .clocks: openRedshift(fromReader: fromReader)
+    case .orbit: openMercury(fromReader: fromReader)
+    }
+  }
+
+  private func openMercury(fromReader: Bool = false) {
+    closeImmersive()
+    playing = false
+    gallery = false
+    mercuryFromReader = fromReader
+    if !fromReader { recent = "Immersive Mercury" }
+    immersiveMercury = true
+  }
+
   private func openEclipse() {
+    closeImmersive()
     playing = false
     gallery = false
     readingExperiment = false

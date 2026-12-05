@@ -88,14 +88,12 @@ struct ImmersiveCabin: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 18) {
-        Picker("Cabin state", selection: $freeFall) {
-          Text("Supported").tag(false)
-          Text("Free fall").tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 190)
-        Picker("Display", selection: $geometry) {
-          Text("Cabin").tag(false)
-          Text("Geometry").tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 175)
+        GlassSelection("Cabin state", selection: $freeFall, options: [false, true]) {
+          $0 ? "Free fall" : "Supported"
+        }
+        GlassSelection("Display", selection: $geometry, options: [false, true]) {
+          $0 ? "Geometry" : "Cabin"
+        }
         Spacer()
         Text("Earth model · 7,000 km from centre").foregroundStyle(.secondary)
       }

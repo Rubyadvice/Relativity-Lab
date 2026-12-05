@@ -6,6 +6,7 @@ enum Origin: String, CaseIterable {
   case measurements = "Comparing clocks"
   case gravity = "Detecting curvature"
   case geometry = "Finding the metric"
+  case redshift = "Comparing clock rates"
 }
 
 struct OriginsReader: View {
@@ -13,14 +14,15 @@ struct OriginsReader: View {
   let measuredTrainSpeed: Double
   let measuredCabinTime: Double
   let measuredCabinFreeFall: Bool
+  let measuredRedshift: GravitationalClocks?
+  let measuredOrbitPreset: OrbitPreset
+  let measuredOrbitCycles: Int
   let explore: (Lab) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       Text("Origins and Derivations").font(.system(.largeTitle, design: .serif))
-      Picker("Chapter", selection: $topic) {
-        ForEach(Origin.allCases, id: \.self) { Text($0.rawValue) }
-      }.pickerStyle(.segmented)
+      GlassSelection("Chapter", selection: $topic, options: Origin.allCases) { $0.rawValue }
       Divider()
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
@@ -55,7 +57,7 @@ struct OriginsReader: View {
                   delta > 0
                   ? "front strike " + number(delta) + " yr earlier" : "simultaneous strikes"
                 Text("Your measurement · " + number(measuredTrainSpeed) + "c · " + result)
-                  .foregroundStyle(aqua)
+                  .foregroundStyle(labInk)
               }
               Button("Expand train experiment") { explore(.train) }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -87,7 +89,7 @@ struct OriginsReader: View {
                   cabinReading(
                     "Your measurement", freeFall: measuredCabinFreeFall,
                     seconds: measuredCabinTime)
-                ).foregroundStyle(aqua)
+                ).foregroundStyle(labInk)
               }
               Button("Expand falling cabin") { explore(.cloud) }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -118,12 +120,55 @@ struct OriginsReader: View {
             source(
               "The Meaning of Relativity · lectures III and IV",
               "_Albert_Einstein__Brian_Greene__The_meaning_of_rel_BookZZ.org_")
-            experiment(.orbit)
+            VStack(alignment: .leading, spacing: 8) {
+              Text("Track the direction of closest approach").font(.headline)
+              Text("Chapter example · Mercury · approximately 43″ per century")
+              if measuredOrbitCycles >= 0 {
+                let preset = measuredOrbitPreset
+                let mean =
+                  number(preset.displayedAdvance(preset.orbit.advance))
+                  + (preset == .mercury ? "″ per century" : "° per cycle")
+                Text(
+                  "Your measurement · " + (preset == .mercury ? "Mercury" : "Compact orbit")
+                    + " · " + String(measuredOrbitCycles) + " completed cycles · " + mean
+                )
+                .foregroundStyle(labInk)
+              }
+              Button("Expand perihelion experiment") { explore(.orbit) }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+              .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+          case .redshift:
+            heading("Why do the pulses arrive farther apart?")
+            Text(
+              "Hold one clock above another and send a flash upward every second on the lower clock. In a static field each flash takes the same coordinate time to make the trip. The upper receiver measures more than one second between arrivals because its proper time runs faster."
+            )
+            formula(
+              "α(r) = √(1 − 2GM/(rc²))    ·    νreceived / νemitted = α(sender) / α(receiver)")
+            Text(
+              "Send the flashes downward and the ratio flips. The lower receiver now measures a higher frequency. Each observer beside a clock still measures the same local speed of light."
+            )
+            VStack(alignment: .leading, spacing: 8) {
+              Text("Compare clock gains").font(.headline)
+              Text(clockReading("Chapter example", GravitationalClocks(body: .earth, height: 100)))
+              if let measuredRedshift {
+                Text(clockReading("Your measurement", measuredRedshift)).foregroundStyle(labInk)
+              }
+              Button("Expand redshift experiment") { explore(.clocks) }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+              .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
           }
         }.frame(maxWidth: 760, alignment: .leading).padding(.bottom, 20).textSelection(.enabled)
       }.id(topic)
     }.padding(28).frame(maxWidth: .infinity, alignment: .leading)
   }
+  private func clockReading(_ label: String, _ clocks: GravitationalClocks) -> String {
+    let gain = clocks.upperGain(lowerSeconds: 86_400)
+    let isEarth = clocks.body == .earth
+    let result = isEarth ? number(gain * 1e9, 2) + " ns" : number(gain, 2) + " s"
+    return label + " · " + (isEarth ? "Earth" : "Compact star") + " · "
+      + number(clocks.height, 0) + " m · upper gains " + result + " per lower day"
+  }
+
   private func cabinReading(_ label: String, freeFall: Bool, seconds: Double) -> String {
     let sample = FallingCabin(freeFall: freeFall).sample(at: seconds)
     return label + " · " + (freeFall ? "Free fall" : "Supported") + " · " + number(seconds) + " s"
@@ -136,7 +181,7 @@ struct OriginsReader: View {
       .isHeader)
   }
   private func formula(_ text: String) -> some View {
-    Text(text).font(.body.monospaced()).foregroundStyle(aqua).padding(12).background(
+    Text(text).font(.body.monospaced()).foregroundStyle(labInk).padding(12).background(
       .quaternary, in: RoundedRectangle(cornerRadius: 8))
   }
   private func source(_ title: String, _ name: String) -> some View {
@@ -154,8 +199,5 @@ struct OriginsReader: View {
         Label(title, systemImage: "book.closed").foregroundStyle(.secondary)
       }
     }
-  }
-  private func experiment(_ lab: Lab) -> some View {
-    Button("Explore " + lab.rawValue) { explore(lab) }
   }
 }

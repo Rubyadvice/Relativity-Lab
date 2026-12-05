@@ -95,7 +95,7 @@ final class LabUITests: XCTestCase {
     for _ in 0..<5 { app.buttons["Next step"].click() }
     XCTAssertFalse(app.buttons["Next step"].isEnabled)
     app.buttons["Historical evolution"].click()
-    app.buttons["25 Nov"].click()
+    app.radioButtons["25 Nov"].click()
     XCTAssertTrue(app.staticTexts["The trace term"].exists)
   }
   func testExplore() {
