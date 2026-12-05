@@ -53,7 +53,9 @@ struct ImmersiveMercury: View {
       Divider()
       controls
     }
-    .background(Color(red: 0.035, green: 0.055, blue: 0.075))
+    .background {
+      ImmersiveBackdrop(artwork: MercuryArtwork.starfield)
+    }.environment(\.colorScheme, .dark)
     .onExitCommand(perform: close)
     .onChange(of: reduceMotion) { playing = false }
     .onChange(of: preset) {
@@ -94,7 +96,7 @@ struct ImmersiveMercury: View {
   private var legend: String {
     if closeUp {
       return preset == .mercury
-        ? "Angular shift magnified 500,000× · readouts show the actual angle"
+        ? "Sun enlarged · angular shift magnified 500,000× · readouts show the actual angle"
         : "Compact-orbit teaching model · angles shown at true scale"
     }
     return "Orbital shapes at true relative scale · body markers enlarged"
@@ -183,13 +185,13 @@ struct ImmersiveMercury: View {
         position($0, orbit.radius(atAngle: $0))
       }
     }
-    drawPrimary(context, at: center)
+    drawPrimary(context, at: center, radius: scale * orbit.radius(atAngle: 0) * 0.28)
     for index in 0...completed {
       let angle = orbit.angle(atCycle: Double(index))
       dot(context, at: position(angle, orbit.radius(atAngle: angle)), radius: 3.5, color: amber)
     }
     let planet = position(currentAngle, orbit.radius(atAngle: currentAngle))
-    dot(context, at: planet, radius: 5, color: .white)
+    dot(context, at: planet, radius: min(12, max(5, scale * widest * 0.045)), color: .white)
     label(
       context, "Relativistic path", at: CGPoint(x: size.width * 0.70, y: size.height * 0.72),
       color: aqua)
@@ -215,7 +217,7 @@ struct ImmersiveMercury: View {
     let markY = center.y + 16
     if newtonian {
       line(context, from: center, to: point(0), color: .white.opacity(0.67), dash: [5, 5])
-      label(context, "Newtonian · fixed direction", at: CGPoint(x: markX, y: markY), color: .white)
+      label(context, "Newtonian · fixed direction", at: CGPoint(x: min(markX, size.width - 154), y: markY), color: .white)
     }
     for index in 0...completed {
       let theta = orbit.accumulatedAdvance(after: index) * closeUpScale
@@ -227,16 +229,17 @@ struct ImmersiveMercury: View {
     let current = point(advance * closeUpScale)
     label(
       context, completed == 0 ? "Start of orbit" : "Perihelion " + String(completed),
-      at: CGPoint(x: current.x + 9, y: current.y - 13), color: amber)
-    drawPrimary(context, at: center)
+      at: CGPoint(x: min(current.x + 9, size.width - 90), y: current.y - 13), color: amber)
+    drawPrimary(context, at: center, radius: radius * 0.32)
   }
 
-  private func drawPrimary(_ context: GraphicsContext, at center: CGPoint) {
+  private func drawPrimary(_ context: GraphicsContext, at center: CGPoint, radius: CGFloat) {
     if preset == .mercury, let artwork = MercuryArtwork.image {
-      let frame = CGRect(x: center.x - 22, y: center.y - 22, width: 44, height: 44)
+      let halfWidth = radius * 22 / 17
+      let frame = CGRect(x: center.x - halfWidth, y: center.y - halfWidth, width: 2 * halfWidth, height: 2 * halfWidth)
       // Clip out the black surround so the icon overlays both charts cleanly.
       var clipped = context
-      clipped.clip(to: Path(ellipseIn: frame.insetBy(dx: 5, dy: 5)))
+      clipped.clip(to: Path(ellipseIn: frame.insetBy(dx: halfWidth - radius, dy: halfWidth - radius)))
       clipped.draw(clipped.resolve(artwork), in: frame)
     } else {
       dot(context, at: center, radius: 13, color: .black)

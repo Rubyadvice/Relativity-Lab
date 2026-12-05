@@ -43,7 +43,7 @@ struct ExperimentGallery: View {
           Button("Explore concepts") { openWorkspace(.atlas) }
           Button("Field Equation Studio") { openWorkspace(.studio(.intuition)) }
         }.buttonStyle(.link)
-      }.padding(32).frame(maxWidth: 1120)
+      }.padding(32).frame(maxWidth: 1120).frame(maxWidth: .infinity)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(nsColor: .windowBackgroundColor))

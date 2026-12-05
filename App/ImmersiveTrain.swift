@@ -47,7 +47,9 @@ struct ImmersiveTrain: View {
       Divider()
       controls
     }
-    .background(Color(red: 0.035, green: 0.055, blue: 0.076))
+    .background {
+      ImmersiveBackdrop(artwork: TrainArtwork.image)
+    }.environment(\.colorScheme, .dark)
     .onExitCommand(perform: close)
     .onChange(of: reduceMotion) { playing = false }
     .onReceive(playback) { _ in

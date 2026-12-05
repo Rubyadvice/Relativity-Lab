@@ -73,7 +73,9 @@ struct ImmersiveCabin: View {
       Divider()
       controls
     }
-    .background(Color(red: 0.035, green: 0.055, blue: 0.076))
+    .background {
+      ImmersiveBackdrop(artwork: CabinArtwork.image)
+    }.environment(\.colorScheme, .dark)
     .onExitCommand(perform: close)
     .onChange(of: reduceMotion) { playing = false }
     .onChange(of: freeFall) {

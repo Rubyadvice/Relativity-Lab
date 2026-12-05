@@ -121,8 +121,10 @@ struct LabWindow: View {
         }
       }
       .listStyle(.sidebar)
+      .scrollContentBackground(immersiveVisible ? .hidden : .automatic)
       .navigationSplitViewColumnWidth(min: 225, ideal: 260, max: 320)
     } detail: {
+      GeometryReader { viewport in
       ZStack {
         Group {
           if workspace == .explanation {
@@ -136,7 +138,17 @@ struct LabWindow: View {
           } else if workspace == .atlas {
             AtlasView(topic: $atlasTopic)
           } else if case .studio(let perspective) = workspace {
-            Studio(page: perspective)
+            VStack(spacing: 0) {
+              ScrollView(.horizontal) {
+                GlassSelection("Studio perspective", selection: Binding(
+                  get: { perspective }, set: { workspace = .studio($0) }
+                ), options: Perspective.allCases) { $0.rawValue }
+                .padding(8)
+              }.scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 660)
+                .defaultScrollAnchor(.center)
+              Studio(page: perspective)
+            }
           } else if workspace == .foundations {
             OriginsReader(
               topic: $topic, measuredTrainSpeed: readerTrainSpeed,
@@ -198,7 +210,7 @@ struct LabWindow: View {
                     .accessibilityLabel("Experiment progress")
                   }
                 }
-              }.padding(28).frame(maxWidth: 1050, alignment: .leading)
+              }.padding(28).frame(maxWidth: 1050, alignment: .leading).frame(maxWidth: .infinity)
             }.background(Color(nsColor: .windowBackgroundColor))
           }
         }
@@ -245,6 +257,7 @@ struct LabWindow: View {
             }
           }
         }
+
         if gallery {
           ExperimentGallery(
             close: { gallery = false }, openEclipse: openEclipse,
@@ -255,9 +268,10 @@ struct LabWindow: View {
             })
         }
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .clipped()
+      .frame(width: viewport.size.width, height: viewport.size.height)
+      }
     }
+    .toolbarBackground(immersiveVisible ? .hidden : .automatic, for: .windowToolbar)
     .toolbar {
       ToolbarItem(placement: .principal) {
         if !gallery {
@@ -321,6 +335,8 @@ struct LabWindow: View {
       UserDefaults.standard.set(data, forKey: "labSettings")
     }
   }
+  private var immersiveVisible: Bool { !gallery && (eclipse || immersiveTrain || immersiveCabin || immersiveRedshift || immersiveMercury) }
+
   private var overlayVisible: Bool {
     eclipse || immersiveTrain || immersiveCabin || immersiveRedshift || immersiveMercury || gallery
   }

@@ -156,7 +156,9 @@ struct EclipseView: View {
         }
         Spacer()
       }.experimentShelf()
-    }.background(Color.black)
+    }.background {
+      ImmersiveBackdrop(artwork: EclipseArtwork.image)
+    }.environment(\.colorScheme, .dark)
       .onExitCommand(perform: close)
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: geometry)
   }

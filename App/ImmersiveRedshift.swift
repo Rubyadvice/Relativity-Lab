@@ -59,7 +59,9 @@ struct ImmersiveRedshift: View {
       Divider()
       controls
     }
-    .background(Color(red: 0.035, green: 0.055, blue: 0.075))
+    .background {
+      ImmersiveBackdrop(artwork: RedshiftArtwork.image)
+    }.environment(\.colorScheme, .dark)
     .onExitCommand(perform: close)
     .onChange(of: reduceMotion) { playing = false }
     .onChange(of: timing) { playing = false }

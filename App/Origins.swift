@@ -159,7 +159,7 @@ struct OriginsReader: View {
           }
         }.frame(maxWidth: 760, alignment: .leading).padding(.bottom, 20).textSelection(.enabled)
       }.id(topic)
-    }.padding(28).frame(maxWidth: .infinity, alignment: .leading)
+    }.padding(28).frame(maxWidth: 816).frame(maxWidth: .infinity)
   }
   private func clockReading(_ label: String, _ clocks: GravitationalClocks) -> String {
     let gain = clocks.upperGain(lowerSeconds: 86_400)

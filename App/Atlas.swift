@@ -27,6 +27,27 @@ private struct CurveLesson {
   let curves: [(String, (Double) -> Double)]
 }
 extension AtlasTopic {
+  var icon: String {
+    switch self {
+    case .equivalence: "arrow.down.circle"
+    case .disk: "clock.arrow.circlepath"
+    case .geometry: "triangle"
+    case .coordinates: "grid"
+    case .tensors: "chart.bar.doc.horizontal"
+    case .metric: "ruler"
+    case .geodesic: "point.topleft.down.to.point.bottomright.curvepath"
+    case .curvature: "globe"
+    case .field: "function"
+    case .radiation: "bolt.horizontal"
+    case .redshift: "waveform"
+    case .bending: "sun.horizon"
+    case .mercury: "globe.americas"
+    case .minkowski: "diamond"
+    case .special: "arrow.left.and.right"
+    case .stress: "chart.bar"
+    }
+  }
+
   fileprivate var lesson: CurveLesson? {
     switch self {
     case .tensors:
@@ -170,9 +191,20 @@ struct AtlasView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        Picker("Concept", selection: $topic) {
-          ForEach(AtlasTopic.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-        }.pickerStyle(.menu)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 8)], spacing: 8) {
+          ForEach(AtlasTopic.allCases, id: \.self) { item in
+            Button { topic = item } label: {
+              Label(item.rawValue, systemImage: item.icon)
+                .font(.callout).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 3)
+                .background(topic == item ? labInk.opacity(0.16) : Color.secondary.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 10))
+                .overlay { if topic == item { RoundedRectangle(cornerRadius: 10).strokeBorder(labInk) } }
+                .contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityAddTraits(topic == item ? .isSelected : [])
+          }
+        }
         Text(topic.rawValue).font(.system(size: 32, weight: .medium, design: .serif))
         if let item = topic.lesson {
           let x = item.range.lowerBound + fraction * (item.range.upperBound - item.range.lowerBound)
@@ -218,7 +250,7 @@ struct AtlasView: View {
           Instrument(lab: lab, s: $settings)
           Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
         }
-      }.padding(28).frame(maxWidth: 816, alignment: .leading)
+      }.padding(28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
     }
   }
 }

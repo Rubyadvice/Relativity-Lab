@@ -64,6 +64,35 @@ extension View {
     padding(.horizontal, 22)
       .padding(.vertical, 14)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(Color(nsColor: .windowBackgroundColor))
+      .background(.ultraThinMaterial)
+  }
+}
+
+struct ImmersiveBackdrop: View {
+  let artwork: Image?
+
+  var body: some View {
+    GeometryReader { bounds in
+      ZStack {
+        Color.black
+        artwork?.resizable().scaledToFill()
+      }
+      .frame(width: bounds.size.width, height: bounds.size.height)
+      .clipped()
+    }
+    .modifier(ArtworkExtension())
+    .ignoresSafeArea()
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+
+  private struct ArtworkExtension: ViewModifier {
+    func body(content: Content) -> some View {
+      if #available(macOS 26, *) {
+        content.backgroundExtensionEffect()
+      } else {
+        content
+      }
+    }
   }
 }
