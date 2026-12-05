@@ -26,29 +26,36 @@ struct Instrument: View {
           set: {
             if $0.isFinite { value.wrappedValue = min(range.upperBound, max(range.lowerBound, $0)) }
           }), format: .number.precision(.fractionLength(digits))
-      ).frame(width: 72)
+      )
+      #if os(iOS)
+        .keyboardType(.decimalPad)
+        .textFieldStyle(.roundedBorder)
+        .frame(width: 64)
+      #else
+        .frame(width: 72)
+      #endif
     }
   }
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       switch lab {
       case .train:
-        InstrumentSelection("Frame", selection: $s.trainFrame, options: [false, true]) {
+        GlassSelection("Frame", selection: $s.trainFrame, options: [false, true]) {
           $0 ? "Train" : "Platform"
         }
         control("Train speed · v/c", $s.beta, 0...0.8, digits: 2)
       case .cloud: control("Release radius · km", $s.radius, 6372...20000)
       case .clocks:
-        InstrumentSelection("Body", selection: $s.compact, options: [false, true]) {
+        GlassSelection("Body", selection: $s.compact, options: [false, true]) {
           $0 ? "Compact star" : "Earth"
         }
         control("Height difference · m", $s.height, 0...10000)
-        Toggle("Send pulses from upper clock", isOn: $s.reverse)
+        Toggle("Send pulses from upper clock", isOn: $s.reverse).toggleStyle(.switch)
       case .orbit:
-        InstrumentSelection("Orbit", selection: $s.compact, options: [false, true]) {
+        GlassSelection("Orbit", selection: $s.compact, options: [false, true]) {
           $0 ? "Compact orbit" : "Mercury"
         }
-        Toggle("Overlay Newtonian orbit", isOn: $s.overlay)
+        Toggle("Overlay Newtonian orbit", isOn: $s.overlay).toggleStyle(.switch)
       }
       Canvas { context, size in
         let plot = Plot(ctx: context, w: size.width, h: size.height)
@@ -59,11 +66,8 @@ struct Instrument: View {
         case .clocks: drawClocks(plot)
         case .orbit: drawOrbit(plot)
         }
-      }.frame(height: 260).background(
-        Color(red: 0.085, green: 0.12, blue: 0.15), in: RoundedRectangle(cornerRadius: 10)
-      ).clipped().accessibilityHidden(true)
-      Text(readout).font(.system(.body, design: .monospaced)).foregroundStyle(labInk).textSelection(
-        .enabled)
+      }.frame(height: 260).labDiagramSurface().accessibilityHidden(true)
+      Text(readout).labMeasurementReadout()
       Text(note).foregroundStyle(.secondary).font(.callout)
     }
   }
@@ -79,10 +83,14 @@ struct Instrument: View {
     case .clocks:
       let elapsed = s.progress * 86400
       let delta = elapsed * gain
+      let shift = clockModel.receivedFrequencyShift(fromUpper: s.reverse)
+      let shiftText =
+        s.compact
+        ? (shift > 0 ? "+" : "") + number(shift * 100, 3) + "%"
+        : (shift > 0 ? "+" : "") + number(shift * 1e12, 3) + " ppt"
       return "Lower clock  " + number(elapsed, 2) + " s     Upper gains  "
         + (s.compact ? number(delta, 4) + " s" : number(delta * 1e9, 4) + " ns")
-        + "\nReceived / emitted frequency  "
-        + number(1 + clockModel.receivedFrequencyShift(fromUpper: s.reverse), 16)
+        + "\nReceived frequency shift  " + shiftText
     case .orbit:
       return "Radial cycles  " + number(s.progress * 8) + "     Mean advance  "
         + (s.compact
@@ -193,14 +201,16 @@ struct Instrument: View {
     func xy(_ a: Double, _ r: Double) -> (Double, Double) {
       (0.53 + cos(a) * r * scale / p.w, 0.51 - sin(a) * r * scale / p.h)
     }
-    if s.overlay {
+    if s.overlay, classical.points.count > 1 {
+      let oneTurn = min(classical.points.count - 1, Int((2 * .pi / classical.points[1].angle).rounded()))
       p.line(
-        stride(from: 0, through: 1600, by: 5).map {
+        stride(from: 0, through: oneTurn, by: 5).map {
           let q = classical.points[$0]
           return xy(q.angle, q.radius)
         }, .white.opacity(0.6))
     }
-    let count = min(orbit.points.count - 1, Int(angle * 1600 / (2 * .pi)))
+    let stepAngle = orbit.points.count > 1 ? orbit.points[1].angle : 2 * .pi
+    let count = min(orbit.points.count - 1, max(0, Int(angle / stepAngle)))
     var path = stride(from: 0, through: count, by: 5).map {
       let q = orbit.points[$0]
       return xy(q.angle, q.radius)
@@ -224,11 +234,11 @@ private struct Plot {
   func grid() {
     for i in 1..<12 {
       let x = Double(i) / 12
-      line([(x, 0), (x, 1)], .white.opacity(0.05))
+      line([(x, 0), (x, 1)], aqua.opacity(0.09))
     }
     for i in 1..<6 {
       let y = Double(i) / 6
-      line([(0, y), (1, y)], .white.opacity(0.05))
+      line([(0, y), (1, y)], aqua.opacity(0.09))
     }
   }
   func dot(_ x: Double, _ y: Double, _ c: Color, _ r: Double = 3.5) {
@@ -245,5 +255,48 @@ private struct Plot {
   }
   func label(_ text: String, _ x: Double, _ y: Double, _ c: Color = .white) {
     ctx.draw(Text(text).font(.caption).foregroundStyle(c), at: point(x, y), anchor: .leading)
+  }
+}
+
+extension View {
+  func labDiagramSurface() -> some View {
+    let shape = RoundedRectangle(cornerRadius: 16)
+    return self
+      .background {
+        LinearGradient(
+          colors: [Color(red: 0.055, green: 0.090, blue: 0.125),
+                   Color(red: 0.023, green: 0.038, blue: 0.063)],
+          startPoint: .topLeading, endPoint: .bottomTrailing
+        )
+      }
+      .clipShape(shape)
+      .overlay { shape.strokeBorder(aqua.opacity(0.14)).allowsHitTesting(false) }
+      .environment(\.colorScheme, .dark)
+  }
+
+  func labEquation() -> some View {
+    font(.body.monospaced())
+      .foregroundStyle(aqua)
+      .lineSpacing(4)
+      .padding(.horizontal, 14)
+      .padding(.vertical, 12)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .textSelection(.enabled)
+      .labDiagramSurface()
+  }
+
+  func labHighlight() -> some View {
+    foregroundStyle(labWarm)
+      .fontWeight(.medium)
+  }
+
+  func labMeasurementReadout() -> some View {
+    font(.callout.monospacedDigit())
+      .foregroundStyle(labInk)
+      .textSelection(.enabled)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 9)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(labInk.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
   }
 }

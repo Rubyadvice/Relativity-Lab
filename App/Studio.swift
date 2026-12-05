@@ -23,6 +23,9 @@ struct Studio: View {
   @State private var step = 0
   @State private var epoch = 0
   @State private var coefficient = 0.0
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+  private var isCompact: Bool { horizontalSizeClass == .compact }
   private let terms = [
     (
       "Rμν", "Ricci curvature",
@@ -92,7 +95,7 @@ struct Studio: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
-        Text(page.rawValue).font(.system(size: 32, weight: .medium, design: .serif))
+        Text(page.rawValue).font(.system(size: 32, weight: .medium))
         switch page {
         case .intuition:
           Text(
@@ -103,17 +106,17 @@ struct Studio: View {
           Canvas { ctx, size in
             let cabin = CGRect(x: size.width / 2 - 85, y: 12, width: 170, height: 164)
             ctx.stroke(
-              Path(roundedRect: cabin, cornerRadius: 8), with: .color(labInk), lineWidth: 2)
+              Path(roundedRect: cabin, cornerRadius: 8), with: .color(aqua), lineWidth: 2)
             let drop = falling ? 0 : 4.905 * time * time
             let bead = CGRect(x: size.width / 2 - 7, y: 36 + drop * 95, width: 14, height: 14)
-            ctx.fill(Path(ellipseIn: bead), with: .color(labWarm))
-          }.frame(height: 190).background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+            ctx.fill(Path(ellipseIn: bead), with: .color(amber))
+          }.frame(height: 190).labDiagramSurface()
             .accessibilityHidden(true)
           Slider(value: $time, in: 0...0.5) { Text("Seconds after release") }
           Text(
             "After " + number(time) + " s    •    Drop relative to cabin  "
               + number(falling ? 0 : 4.905 * time * time, 3) + " m"
-          ).monospacedDigit()
+          ).labMeasurementReadout()
           Text(
             falling
               ? "The cabin and bead share free fall. A small laboratory also sees this motion when coasting far from gravity. Comparing two separated beads can reveal tidal curvature."
@@ -123,15 +126,21 @@ struct Studio: View {
           Text("Select a factor in Einstein’s equation to inspect its physical meaning.")
           HStack {
             ForEach(terms.indices, id: \.self) { i in
-              if i == 2 { Text("=") }
-              Button(terms[i].0) { term = i }.font(.title2.monospaced()).tint(
-                term == i ? labInk : nil
-              ).buttonStyle(.bordered)
+              if i == 2 { Text("=").foregroundStyle(aqua) }
+              Button { term = i } label: {
+                Text(terms[i].0).foregroundStyle(term == i ? amber : aqua)
+              }
+              .buttonStyle(.bordered)
+              .accessibilityAddTraits(term == i ? .isSelected : [])
             }
           }
+          .font(.title2.monospaced())
+          .padding(12)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .labDiagramSurface()
           Text(terms[term].1).font(.title2)
           Text(terms[term].2)
-          Text("Metric → connection → curvature → field equation").foregroundStyle(labInk)
+          Text("Metric → connection → curvature → field equation").labHighlight()
           Text(
             "Given matter, boundary and initial conditions, solve for the metric. With that metric, the geodesic equation predicts the path of a freely falling test body."
           )
@@ -171,12 +180,10 @@ struct Studio: View {
                 "https://www.einstein.caltech.edu/news/one-hundred-years-of-einsteins-field-equations-and-of-the-explanation-of-mercurys-perihelion"
             )!)
         }
-      }.padding(28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
+      }.padding(isCompact ? 16 : 28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
   private func formula(_ text: String) -> some View {
-    Text(text).font(.title3.monospaced()).foregroundStyle(labInk).padding().frame(
-      maxWidth: .infinity, alignment: .leading
-    ).background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+    Text(text).labEquation()
   }
 }

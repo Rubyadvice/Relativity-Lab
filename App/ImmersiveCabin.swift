@@ -1,4 +1,3 @@
-import Combine
 import RelativityPhysics
 import SwiftUI
 
@@ -9,13 +8,32 @@ enum CabinArtwork {
 struct ImmersiveCabin: View {
   @Binding var freeFall: Bool
   @Binding var elapsed: Double
-  @Binding var geometry: Bool
-  let fromReader: Bool
+  let geometry: ExperimentDisplay
   let close: () -> Void
+
+  var body: some View {
+    ExperimentPages(selection: $freeFall, pages: [false, true], label: { $0 ? "Free fall" : "Supported" }) { page, active in
+      CabinPage(
+        freeFall: page, elapsed: active ? $elapsed : .constant(0), geometry: geometry,
+        active: active
+      ).allowsHitTesting(active).disabled(!active)
+    }
+    .background { ImmersiveBackdrop(artwork: CabinArtwork.image) }
+    .environment(\.colorScheme, .dark)
+    .platformExitCommand(perform: close)
+    .onChange(of: freeFall) { elapsed = 0 }
+  }
+}
+
+private struct CabinPage: View {
+  let freeFall: Bool
+  @Binding var elapsed: Double
+  let geometry: ExperimentDisplay
+
+  let active: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var playing = false
-  private let timer = Timer.publish(every: 1.0 / 30, on: .main, in: .common).autoconnect()
   private let magnification = 100.0
   private static let particles: [SIMD3<Double>] = {
     // Evenly distribute a shell, then place a second set of beads through the volume.
@@ -38,81 +56,60 @@ struct ImmersiveCabin: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      ZStack(alignment: .topLeading) {
-        Color(red: 0.028, green: 0.055, blue: 0.075)
-        Canvas { context, size in
-          if geometry { drawGeometry(context, size: size) } else { drawCabin(context, size: size) }
-        }.id(geometry).transition(.opacity).accessibilityHidden(true)
-        LinearGradient(
-          colors: [.black.opacity(0.65), .clear, .clear],
-          startPoint: .top, endPoint: .bottom
-        ).allowsHitTesting(false)
-        ExperimentHeader(
-          title: "The Falling Cabin",
+      VStack(alignment: .leading, spacing: 0) {
+        ExperimentInfoTile(
           subtitle: freeFall
-            ? "The accelerometer reads zero. Watch the particle sphere stretch vertically and squeeze sideways."
+            ? "The accelerometer reads zero as the particle sphere stretches vertically and squeezes sideways."
             : "The support holds the cabin up while the released beads fall.",
-          fromReader: fromReader, close: close
-        ).padding(28)
-        VStack {
-          Spacer()
-          Text(
-            geometry
-              ? (freeFall
-                ? "Bead paths · time runs upward · changes magnified 100×"
-                : "Bead paths · time runs upward")
-              : freeFall
-                ? "Dashed circle · initial shape    |    Shape changes magnified 100×"
-                : "Uniform local gravity · shared downward motion"
-          )
-          .font(.caption).foregroundStyle(.secondary)
-          .padding(8).background(.black.opacity(0.65), in: Capsule())
-        }.padding(20).allowsHitTesting(false)
+          note: geometry != .scene
+            ? (freeFall ? "Bead paths · time runs upward · changes magnified 100×"
+                        : "Bead paths · time runs upward")
+            : (freeFall ? "Dashed circle shows the initial shape · changes magnified 100×"
+                        : "Uniform local gravity · shared downward motion")
+        )
+        ExperimentComparison(display: geometry, sceneTitle: "Cabin", diagramTitle: "Geometry") { diagram in
+          Canvas { context, size in
+            if diagram { drawGeometry(context, size: size) } else { drawCabin(context, size: size) }
+          }.accessibilityHidden(true)
+        }.id(geometry).transition(.opacity)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: geometry)
+      .sceneScroll(active: active) { fraction in
+        playing = false
+        elapsed = min(model.duration, max(0, elapsed + fraction * model.duration))
+      }
       .environment(\.colorScheme, .dark)
-      Divider()
       controls
     }
-    .background {
-      ImmersiveBackdrop(artwork: CabinArtwork.image)
-    }.environment(\.colorScheme, .dark)
-    .onExitCommand(perform: close)
+
+    .onChange(of: active) { if !active { playing = false } }
     .onChange(of: reduceMotion) { playing = false }
-    .onChange(of: freeFall) {
-      elapsed = 0
-      playing = false
-    }
-    .onReceive(timer) { _ in
-      guard playing else { return }
-      advance(model.duration / 180)
+    .playbackLoop(active: active && playing) { dt in
+      advance(model.duration * dt / 6)
     }
   }
 
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 18) {
-        InstrumentSelection("Cabin state", selection: $freeFall, options: [false, true]) {
-          $0 ? "Free fall" : "Supported"
-        }
         Spacer()
         Text("Earth model · 7,000 km from centre").foregroundStyle(.secondary)
       }
       HStack(spacing: 14) {
-        Button {
-          if elapsed >= model.duration { elapsed = 0 }
-          playing.toggle()
-        } label: {
-          Label(
-            playing ? "Pause" : "Release / play", systemImage: playing ? "pause.fill" : "play.fill")
-        }.disabled(reduceMotion).keyboardShortcut(.space, modifiers: [])
-        Button("Step") {
-          playing = false
-          advance(freeFall ? 1 : 0.01)
-        }.keyboardShortcut(.rightArrow, modifiers: [])
-        Button("Reset") {
-          playing = false
-          elapsed = 0
-        }
+        ExperimentPlayback(
+          playing: playing, playTitle: "Release / play",
+          togglePlayback: {
+            if elapsed >= model.duration { elapsed = 0 }
+            playing.toggle()
+          },
+          step: {
+            playing = false
+            advance(freeFall ? 1 : 0.01)
+          },
+          reset: {
+            playing = false
+            elapsed = 0
+          }
+        )
         if freeFall {
           Button("40 s example") {
             playing = false
@@ -135,7 +132,7 @@ struct ImmersiveCabin: View {
           : "The beads share the same drop in the uniform-field approximation. The cabin floor pushes up on its accelerometer."
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.experimentShelf()
+    }.experimentShelf(active: active)
   }
 
   private func reading(_ label: String, _ value: String, color: Color) -> some View {
@@ -151,14 +148,6 @@ struct ImmersiveCabin: View {
   }
 
   private func drawCabin(_ context: GraphicsContext, size: CGSize) {
-    if let artwork = CabinArtwork.image {
-      let width = max(size.width, size.height * 1.5)
-      let height = width / 1.5
-      context.draw(
-        context.resolve(artwork),
-        in: CGRect(
-          x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height))
-    }
     let unit = min(size.width * 0.22, size.height * 0.27)
     let center = CGPoint(x: size.width / 2, y: size.height * 0.56 + sample.commonDrop * unit)
     let radial = 1 + (sample.radial - 1) * magnification
@@ -197,15 +186,15 @@ struct ImmersiveCabin: View {
       func point(_ position: Double, _ fraction: Double) -> CGPoint {
         CGPoint(x: center + position * scale, y: bottom - fraction * (bottom - top))
       }
-      label(
-        context, radial ? "Radial position" : "Sideways position",
+      context.drawLabel(
+        radial ? "Radial position" : "Sideways position",
         at: CGPoint(x: center - scale, y: top - 17), color: radial ? amber : aqua)
       for position in [-1.0, 0.0, 1.0] {
-        line(context, from: point(position, 0), to: point(position, 1), color: .white.opacity(0.14))
+        context.drawLine(from: point(position, 0), to: point(position, 1), color: .white.opacity(0.14))
       }
       let fraction = min(1, elapsed / model.duration)
-      line(
-        context, from: point(-1.55, fraction), to: point(1.30, fraction),
+      context.drawLine(
+        from: point(-1.55, fraction), to: point(1.30, fraction),
         color: .white.opacity(0.45))
       for initialPosition in [-1.0, -0.66, -0.33, 0, 0.33, 0.66, 1] {
         func position(_ f: Double) -> Double {
@@ -224,30 +213,10 @@ struct ImmersiveCabin: View {
         let selected = initialPosition == 0 || abs(initialPosition) == 1
         let ink = color.opacity(selected ? 0.9 : 0.4)
         context.stroke(path, with: .color(ink), lineWidth: selected ? 2 : 1)
-        dot(context, point(position(fraction), fraction), color: ink, radius: selected ? 5 : 3)
+        context.drawDot(
+          at: point(position(fraction), fraction), radius: selected ? 5 : 3, color: ink,
+          outline: .black.opacity(0.45))
       }
     }
-  }
-
-  private func label(_ context: GraphicsContext, _ text: String, at point: CGPoint, color: Color) {
-    context.draw(
-      Text(text).font(.caption.weight(.semibold)).foregroundStyle(color),
-      at: point, anchor: .leading)
-  }
-
-  private func dot(_ context: GraphicsContext, _ point: CGPoint, color: Color, radius: Double) {
-    let ring = Path(
-      ellipseIn: CGRect(
-        x: point.x - radius, y: point.y - radius, width: 2 * radius, height: 2 * radius))
-    context.fill(ring, with: .color(color))
-    context.stroke(ring, with: .color(.black.opacity(0.45)))
-  }
-
-  private func line(_ context: GraphicsContext, from start: CGPoint, to end: CGPoint, color: Color)
-  {
-    var path = Path()
-    path.move(to: start)
-    path.addLine(to: end)
-    context.stroke(path, with: .color(color), lineWidth: 1.5)
   }
 }

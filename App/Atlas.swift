@@ -21,10 +21,43 @@ enum AtlasTopic: String, CaseIterable {
   case stress = "Energy–momentum tensor"
 }
 
+private struct CurveSample: Identifiable {
+  let id: Int
+  let x: Double
+  let y: Double
+}
+
+private struct CurveSeries {
+  let name: String
+  let samples: [CurveSample]
+}
+
 private struct CurveLesson {
   let prompt: String, reason: String, input: String, output: String, law: String
   let range: ClosedRange<Double>
   let curves: [(String, (Double) -> Double)]
+  let sampled: [CurveSeries]
+
+  init(
+    prompt: String, reason: String, input: String, output: String, law: String,
+    range: ClosedRange<Double>, curves: [(String, (Double) -> Double)]
+  ) {
+    self.prompt = prompt
+    self.reason = reason
+    self.input = input
+    self.output = output
+    self.law = law
+    self.range = range
+    self.curves = curves
+    let span = range.upperBound - range.lowerBound
+    self.sampled = curves.map { name, fn in
+      let points = (0...64).map { i in
+        let u = range.lowerBound + Double(i) / 64 * span
+        return CurveSample(id: i, x: u, y: fn(u))
+      }
+      return CurveSeries(name: name, samples: points)
+    }
+  }
 }
 extension AtlasTopic {
   var icon: String {
@@ -48,7 +81,17 @@ extension AtlasTopic {
     }
   }
 
-  fileprivate var lesson: CurveLesson? {
+  private static let cachedLessons: [AtlasTopic: CurveLesson] = {
+    var result: [AtlasTopic: CurveLesson] = [:]
+    for topic in AtlasTopic.allCases {
+      if let built = topic.buildLesson() { result[topic] = built }
+    }
+    return result
+  }()
+
+  fileprivate var lesson: CurveLesson? { Self.cachedLessons[self] }
+
+  private func buildLesson() -> CurveLesson? {
     switch self {
     case .tensors:
       return .init(
@@ -188,10 +231,14 @@ struct AtlasView: View {
   @Binding var topic: AtlasTopic
   @State private var fraction = 0.4
   @State private var settings = Settings(progress: 0.45)
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+  private var isCompact: Bool { horizontalSizeClass == .compact }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 8)], spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: isCompact ? 145 : 155), spacing: 8)], spacing: 8) {
           ForEach(AtlasTopic.allCases, id: \.self) { item in
             Button { topic = item } label: {
               Label(item.rawValue, systemImage: item.icon)
@@ -205,7 +252,7 @@ struct AtlasView: View {
             }.buttonStyle(.plain).accessibilityAddTraits(topic == item ? .isSelected : [])
           }
         }
-        Text(topic.rawValue).font(.system(size: 32, weight: .medium, design: .serif))
+        Text(topic.rawValue).font(.system(size: 32, weight: .medium))
         if let item = topic.lesson {
           let x = item.range.lowerBound + fraction * (item.range.upperBound - item.range.lowerBound)
           Text(item.prompt).font(.title3)
@@ -215,24 +262,28 @@ struct AtlasView: View {
               topic == .coordinates
                 ? "Gold marks the fixed physical arrow; the coordinate lines shear around it."
                 : "Gold joins opposite corners of a cell formed by the two unit basis vectors."
-            ).font(.caption)
+            ).font(.caption).foregroundStyle(.secondary)
           }
           Chart {
-            ForEach(item.curves.indices, id: \.self) { j in
-              let curve = item.curves[j]
-              ForEach(0...64, id: \.self) { i in
-                let u =
-                  item.range.lowerBound + Double(i) / 64
-                  * (item.range.upperBound - item.range.lowerBound)
-                LineMark(x: .value(item.input, u), y: .value(item.output, curve.1(u)))
-                  .foregroundStyle(by: .value("Quantity", curve.0))
+            ForEach(item.sampled.indices, id: \.self) { j in
+              let series = item.sampled[j]
+              ForEach(series.samples) { sample in
+                LineMark(x: .value(item.input, sample.x), y: .value(item.output, sample.y))
+                  .foregroundStyle(by: .value("Quantity", series.name))
               }
+              let curve = item.curves[j]
               PointMark(x: .value(item.input, x), y: .value(item.output, curve.1(x)))
                 .foregroundStyle(by: .value("Quantity", curve.0))
             }
             RuleMark(x: .value(item.input, x)).foregroundStyle(.secondary).lineStyle(
               StrokeStyle(dash: [3, 4]))
-          }.chartXAxisLabel(item.input).chartYAxisLabel(item.output).frame(height: 240)
+          }
+          .chartForegroundStyleScale(range: [aqua, amber, Color(red: 0.72, green: 0.67, blue: 1)])
+          .chartXAxisLabel(item.input)
+          .chartYAxisLabel(item.output)
+          .frame(height: 240)
+          .padding(14)
+          .labDiagramSurface()
           Slider(value: $fraction, in: 0...1).accessibilityLabel(item.input)
           Text(item.input + "   " + number(x, 3)).bold()
           ForEach(item.curves.indices, id: \.self) { j in
@@ -240,7 +291,7 @@ struct AtlasView: View {
               item.curves[j].0 + "   "
                 + item.curves[j].1(x).formatted(.number.precision(.significantDigits(1...5))))
           }
-          Text(item.law).font(.body.monospaced()).foregroundStyle(labInk)
+          Text(item.law).labEquation()
           Text(item.reason)
         } else if topic == .equivalence {
           Studio(page: .intuition).frame(minHeight: 520)
@@ -250,7 +301,7 @@ struct AtlasView: View {
           Instrument(lab: lab, s: $settings)
           Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
         }
-      }.padding(28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
+      }.padding(isCompact ? 16 : 28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
     }
   }
 }
@@ -275,17 +326,17 @@ private struct BasisDiagram: View {
       }
       for n in -8...8 {
         let i = Double(n)
-        line(point(i, -5), point(i, 5), labInk.opacity(0.35))
-        line(point(-10, i), point(10, i), labInk.opacity(0.35))
+        line(point(i, -5), point(i, 5), aqua.opacity(0.22))
+        line(point(-10, i), point(10, i), aqua.opacity(0.22))
       }
-      line(origin, point(1, 0), labInk, 3)
-      line(origin, point(0, 1), labInk, 3)
+      line(origin, point(1, 0), aqua, 3)
+      line(origin, point(0, 1), aqua, 3)
       let end = point(topic == .coordinates ? 1 - parameter : 1, 1)
-      line(origin, end, labWarm, 3)
+      line(origin, end, amber, 3)
       ctx.fill(
         Path(ellipseIn: CGRect(x: end.x - 4, y: end.y - 4, width: 8, height: 8)),
-        with: .color(labWarm))
-    }.frame(height: 125).background(.quaternary, in: RoundedRectangle(cornerRadius: 8)).clipped()
+        with: .color(amber))
+    }.frame(height: 150).labDiagramSurface()
       .accessibilityHidden(true)
   }
 }

@@ -1,6 +1,9 @@
-import AppKit
 import RelativityPhysics
 import SwiftUI
+
+#if os(iOS)
+  import QuickLook
+#endif
 
 enum Origin: String, CaseIterable {
   case measurements = "Comparing clocks"
@@ -18,11 +21,19 @@ struct OriginsReader: View {
   let measuredOrbitPreset: OrbitPreset
   let measuredOrbitCycles: Int
   let explore: (Lab) -> Void
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  #if os(iOS)
+    @State private var previewPDF: URL?
+  #endif
+
+  private var isCompact: Bool { horizontalSizeClass == .compact }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Origins and Derivations").font(.system(.largeTitle, design: .serif))
-      GlassSelection("Chapter", selection: $topic, options: Origin.allCases) { $0.rawValue }
+      Text("Origins and Derivations").font(isCompact ? .title.bold() : .system(.largeTitle))
+      ScrollView(.horizontal) {
+        GlassSelection("Chapter", selection: $topic, options: Origin.allCases) { $0.rawValue }
+      }.scrollIndicators(.hidden)
       Divider()
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
@@ -159,7 +170,10 @@ struct OriginsReader: View {
           }
         }.frame(maxWidth: 760, alignment: .leading).padding(.bottom, 20).textSelection(.enabled)
       }.id(topic)
-    }.padding(28).frame(maxWidth: 816).frame(maxWidth: .infinity)
+    }.padding(isCompact ? 16 : 28).frame(maxWidth: 816).frame(maxWidth: .infinity)
+    #if os(iOS)
+      .quickLookPreview($previewPDF)
+    #endif
   }
   private func clockReading(_ label: String, _ clocks: GravitationalClocks) -> String {
     let gain = clocks.upperGain(lowerSeconds: 86_400)
@@ -177,12 +191,11 @@ struct OriginsReader: View {
   }
 
   private func heading(_ text: String) -> some View {
-    Text(text).font(.system(.title2, design: .serif)).padding(.top, 6).accessibilityAddTraits(
+    Text(text).font(.system(.title2)).padding(.top, 6).accessibilityAddTraits(
       .isHeader)
   }
   private func formula(_ text: String) -> some View {
-    Text(text).font(.body.monospaced()).foregroundStyle(labInk).padding(12).background(
-      .quaternary, in: RoundedRectangle(cornerRadius: 8))
+    Text(text).labEquation()
   }
   private func source(_ title: String, _ name: String) -> some View {
     Group {
@@ -190,11 +203,19 @@ struct OriginsReader: View {
         forResource: name, withExtension: "pdf", subdirectory: "References")
       {
         Button {
-          NSWorkspace.shared.open(url)
+          #if os(iOS)
+            previewPDF = url
+          #else
+            openExternalURL(url)
+          #endif
         } label: {
           Label(title, systemImage: "doc.text")
         }
-        .buttonStyle(.link)
+        #if os(macOS)
+          .buttonStyle(.link)
+        #else
+          .buttonStyle(.bordered)
+        #endif
       } else {
         Label(title, systemImage: "book.closed").foregroundStyle(.secondary)
       }

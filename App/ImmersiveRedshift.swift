@@ -1,23 +1,44 @@
-import Combine
 import RelativityPhysics
 import SwiftUI
 
 enum RedshiftArtwork {
   static let image = bundledArtwork("RedshiftEarth")
+  static let neutronStar = bundledArtwork("RedshiftNeutronStar")
 }
 
 struct ImmersiveRedshift: View {
   @Binding var bodyModel: GravitationalClocks.Body
   @Binding var height: Double
   @Binding var fromUpper: Bool
-  @Binding var timing: Bool
-  let fromReader: Bool
+  let timing: ExperimentDisplay
   let close: () -> Void
+
+  var body: some View {
+    ExperimentPages(selection: $bodyModel, pages: GravitationalClocks.Body.allCases, label: { $0 == .earth ? "Earth" : "Compact star" }) { page, active in
+      RedshiftPage(
+        bodyModel: page, height: active ? $height : .constant(height), fromUpper: $fromUpper,
+        timing: timing, active: active
+      ).allowsHitTesting(active).disabled(!active)
+    }
+    .background {
+      ImmersiveBackdrop(artwork: bodyModel == .earth ? RedshiftArtwork.image : SpaceArtwork.starfield)
+    }
+    .environment(\.colorScheme, .dark)
+    .platformExitCommand(perform: close)
+  }
+}
+
+private struct RedshiftPage: View {
+  let bodyModel: GravitationalClocks.Body
+  @Binding var height: Double
+  @Binding var fromUpper: Bool
+  let timing: ExperimentDisplay
+
+  let active: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var phase = 0.0
   @State private var playing = false
-  private let timer = Timer.publish(every: 1.0 / 30, on: .main, in: .common).autoconnect()
   private var model: GravitationalClocks { GravitationalClocks(body: bodyModel, height: height) }
   private var shift: Double { model.receivedFrequencyShift(fromUpper: fromUpper) }
   private var intervalChange: Double { model.receivedIntervalChange(fromUpper: fromUpper) }
@@ -25,48 +46,36 @@ struct ImmersiveRedshift: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      ZStack(alignment: .topLeading) {
-        Color(red: 0.035, green: 0.055, blue: 0.085)
-        Canvas { context, size in
-          if timing { drawTiming(context, size: size) } else { drawScene(context, size: size) }
-        }.id(timing).transition(.opacity).accessibilityHidden(true)
-        if !timing {
-          LinearGradient(
-            colors: [.black.opacity(0.66), .clear, .clear],
-            startPoint: .top, endPoint: .bottom
-          ).allowsHitTesting(false)
-        }
-        ExperimentHeader(
-          title: "Gravitational redshift",
-          subtitle: timing
+      VStack(alignment: .leading, spacing: 0) {
+        ExperimentInfoTile(
+          subtitle: timing == .combined
+            ? "Compare the clocks in the scene with the measured pulse spacing."
+            : timing == .diagram
             ? "Compare successive pulses using each clock’s own seconds."
             : "Send a pulse train between two clocks held at fixed heights.",
-          fromReader: fromReader, close: close
-        ).padding(28)
-        VStack {
-          Spacer()
-          Text(
-            timing
-              ? (bodyModel == .earth
-                ? "Difference inset magnifies the offset" : "Pulse spacing uses local seconds")
-              : "Schematic positions and pulse motion · colour indicates shift direction"
-          )
-          .font(.caption).foregroundStyle(.secondary)
-          .padding(8).background(.black.opacity(0.68), in: Capsule())
-        }.padding(20).allowsHitTesting(false)
+          scrollHint: isTouchPlatform
+            ? "Drag vertically to change the clock height difference."
+            : "Scroll to change the clock height difference.",
+          note: sceneNote
+        )
+        ExperimentComparison(display: timing, sceneTitle: "Scene", diagramTitle: "Pulse timing") { diagram in
+          Canvas { context, size in
+            if diagram { drawTiming(context, size: size) } else { drawScene(context, size: size) }
+          }.clipped().accessibilityHidden(true)
+        }.id(timing).transition(.opacity)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: timing)
+      .sceneScroll(active: active) { fraction in
+        height = min(10_000, max(0, height + fraction * 10_000))
+      }
       .environment(\.colorScheme, .dark)
-      Divider()
       controls
     }
-    .background {
-      ImmersiveBackdrop(artwork: RedshiftArtwork.image)
-    }.environment(\.colorScheme, .dark)
-    .onExitCommand(perform: close)
+
+    .onChange(of: active) { if !active { playing = false } }
     .onChange(of: reduceMotion) { playing = false }
     .onChange(of: timing) { playing = false }
-    .onReceive(timer) { _ in
-      if playing { phase = (phase + 1.0 / 60).truncatingRemainder(dividingBy: 1) }
+    .playbackLoop(active: active && playing) { dt in
+      phase = (phase + 0.5 * dt).truncatingRemainder(dividingBy: 1)
     }
   }
 
@@ -96,13 +105,13 @@ struct ImmersiveRedshift: View {
           : "The sender emits once per local second. \(fromUpper ? "The lower receiver measures shorter intervals and a blueshift." : "The upper receiver measures longer intervals and a redshift.")"
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.experimentShelf()
+    }.experimentShelf(active: active)
   }
 
   private var heightControl: some View {
     VStack(alignment: .leading, spacing: 4) {
       Text("Height difference · " + number(height, 0) + " m").monospacedDigit()
-      Slider(value: $height, in: 0...10_000, step: 10).accessibilityLabel("Height difference")
+      SteppedExperimentSlider(title: "Height difference", value: $height, range: 0...10_000, step: 10)
       HStack {
         Button("Same height") { height = 0 }
         Button("100 m") { height = 100 }
@@ -113,24 +122,20 @@ struct ImmersiveRedshift: View {
   private var pulseControls: some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack {
-        Picker("Gravitating body", selection: $bodyModel) {
-          Text("Earth").tag(GravitationalClocks.Body.earth)
-          Text("Compact star").tag(GravitationalClocks.Body.compactStar)
-        }
         Picker("Pulse direction", selection: $fromUpper) {
           Text("Send up").tag(false)
           Text("Send down").tag(true)
         }
       }.labelsHidden().pickerStyle(.menu)
-      if !timing {
-        HStack {
-          Button(playing ? "Pause pulses" : "Play pulses") { playing.toggle() }
-            .disabled(reduceMotion).keyboardShortcut(.space, modifiers: [])
-          Button("Step") {
+      if timing != .diagram {
+        ExperimentPlayback(
+          playing: playing, playTitle: "Play pulses", pauseTitle: "Pause pulses",
+          togglePlayback: { playing.toggle() },
+          step: {
             playing = false
             phase = (phase + 0.1).truncatingRemainder(dividingBy: 1)
-          }.keyboardShortcut(.rightArrow, modifiers: [])
-        }
+          }
+        )
       }
     }
   }
@@ -151,7 +156,9 @@ struct ImmersiveRedshift: View {
   }
 
   private func signed(_ value: Double, digits: Int) -> String {
-    (value > 0 ? "+" : "") + number(value, digits)
+    let threshold = 0.5 * pow(10.0, Double(-digits))
+    let clean = abs(value) < threshold ? 0 : value
+    return (clean > 0 ? "+" : "") + number(clean, digits)
   }
 
   private func duration(_ seconds: Double) -> String {
@@ -162,43 +169,40 @@ struct ImmersiveRedshift: View {
     return signed(seconds * 1e12, digits: 3) + " ps"
   }
 
+  private var sceneNote: String {
+    let timingNote = bodyModel == .earth
+      ? "Difference inset magnifies the offset"
+      : "Pulse spacing uses local seconds"
+    if timing == .diagram { return timingNote }
+    let artworkNote = bodyModel == .compactStar
+      ? "Neutron star illustration · heights and pulse motion schematic"
+      : "Schematic pulse motion · colour indicates shift direction"
+    return timing == .combined ? artworkNote + "\n" + timingNote : artworkNote
+  }
+
   private func drawScene(_ context: GraphicsContext, size: CGSize) {
-    if bodyModel == .earth, let artwork = RedshiftArtwork.image {
-      let width = max(size.width, size.height * 1.5)
-      let height = width / 1.5
-      context.draw(
-        context.resolve(artwork),
-        in: CGRect(
-          x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height))
-    } else {
-      let radius = size.width * 0.47
-      let center = CGPoint(x: size.width * 0.42, y: size.height * 1.03 + radius * 0.42)
-      let disk = Path(
-        ellipseIn: CGRect(
-          x: center.x - radius, y: center.y - radius,
-          width: 2 * radius, height: 2 * radius))
-      context.fill(
-        disk,
-        with: .radialGradient(
-          Gradient(colors: [
-            Color(red: 0.62, green: 0.30, blue: 0.17), Color(red: 0.14, green: 0.08, blue: 0.16),
-          ]),
-          center: center, startRadius: 0, endRadius: radius))
-      if bodyModel == .compactStar { context.stroke(disk, with: .color(amber.opacity(0.65))) }
-    }
     let bottom = size.height * 0.74
+    if bodyModel == .compactStar, let artwork = RedshiftArtwork.neutronStar {
+      let diameter = size.width * 0.95
+      let horizon = bottom + 26
+      let frame = CGRect(
+        x: size.width * 0.45 - diameter / 2, y: horizon,
+        width: diameter, height: diameter
+      )
+      context.draw(context.resolve(artwork), in: frame)
+    }
     let top = height == 0 ? bottom : bottom - size.height * (0.22 + 0.20 * sqrt(height / 10_000))
     let lower = CGPoint(x: size.width * 0.45 - (height == 0 ? 36 : 0), y: bottom)
     let upper = CGPoint(x: size.width * 0.45 + (height == 0 ? 36 : 0), y: top)
     let sender = fromUpper ? upper : lower
     let receiver = fromUpper ? lower : upper
-    line(context, a: sender, b: receiver, color: .white.opacity(0.5), dash: [4, 5])
+    context.drawLine(from: sender, to: receiver, color: .white.opacity(0.5), width: 1, dash: [4, 5])
     for index in 0..<4 {
       let fraction = ((Double(index) + phase) / 4).truncatingRemainder(dividingBy: 1)
       let point = CGPoint(
         x: sender.x + fraction * (receiver.x - sender.x),
         y: sender.y + fraction * (receiver.y - sender.y))
-      dot(context, point: point, radius: 4, color: signalColor)
+      context.drawDot(at: point, radius: 4, color: signalColor)
     }
     clock(
       context, at: lower, title: fromUpper ? "Lower · receives" : "Lower · sends", labelLeft: true)
@@ -211,15 +215,15 @@ struct ImmersiveRedshift: View {
     let unit = size.width * 0.17
     for (row, interval) in [1.0, 1 + intervalChange].enumerated() {
       let y = size.height * (row == 0 ? 0.43 : 0.58)
-      label(
-        context, row == 0 ? "Sender’s clock" : "Receiver’s clock", at: CGPoint(x: x0, y: y - 23))
-      line(
-        context, a: CGPoint(x: x0, y: y), b: CGPoint(x: x0 + unit * 4.5, y: y),
-        color: .white.opacity(0.28))
+      context.drawLabel(
+        row == 0 ? "Sender’s clock" : "Receiver’s clock", at: CGPoint(x: x0, y: y - 23))
+      context.drawLine(
+        from: CGPoint(x: x0, y: y), to: CGPoint(x: x0 + unit * 4.5, y: y),
+        color: .white.opacity(0.28), width: 1)
       for index in 0...4 {
         let x = x0 + Double(index) * interval * unit
-        line(
-          context, a: CGPoint(x: x, y: y - 8), b: CGPoint(x: x, y: y + 8),
+        context.drawLine(
+          from: CGPoint(x: x, y: y - 8), to: CGPoint(x: x, y: y + 8),
           color: row == 0 ? .white : signalColor, width: 2)
       }
     }
@@ -228,14 +232,16 @@ struct ImmersiveRedshift: View {
     let half = size.width * 0.23
     let span = bodyModel == .earth ? 1.25e-12 : 0.18
     let shifted = center + half * min(1, max(-1, intervalChange / span))
-    label(context, "Offset of second pulse from 1 local second", at: CGPoint(x: x0, y: y - 21))
-    line(
-      context, a: CGPoint(x: center - half, y: y), b: CGPoint(x: center + half, y: y),
-      color: .white.opacity(0.4))
-    line(context, a: CGPoint(x: center, y: y - 8), b: CGPoint(x: center, y: y + 8), color: .white)
-    dot(context, point: CGPoint(x: shifted, y: y), radius: 5, color: signalColor)
-    label(context, "Earlier", at: CGPoint(x: center - half - 47, y: y + 16))
-    label(context, "Later", at: CGPoint(x: center + half + 4, y: y + 16))
+    context.drawLabel("Offset of second pulse from 1 local second", at: CGPoint(x: x0, y: y - 21))
+    context.drawLine(
+      from: CGPoint(x: center - half, y: y), to: CGPoint(x: center + half, y: y),
+      color: .white.opacity(0.4), width: 1)
+    context.drawLine(
+      from: CGPoint(x: center, y: y - 8), to: CGPoint(x: center, y: y + 8),
+      color: .white, width: 1)
+    context.drawDot(at: CGPoint(x: shifted, y: y), radius: 5, color: signalColor)
+    context.drawLabel("Earlier", at: CGPoint(x: center - half - 47, y: y + 16))
+    context.drawLabel("Later", at: CGPoint(x: center + half + 4, y: y + 16))
   }
 
   private func clock(_ context: GraphicsContext, at point: CGPoint, title: String, labelLeft: Bool)
@@ -243,35 +249,10 @@ struct ImmersiveRedshift: View {
     let face = Path(ellipseIn: CGRect(x: point.x - 16, y: point.y - 16, width: 32, height: 32))
     context.fill(face, with: .color(Color(red: 0.05, green: 0.09, blue: 0.14)))
     context.stroke(face, with: .color(.white.opacity(0.85)), lineWidth: 1.5)
-    line(context, a: point, b: CGPoint(x: point.x, y: point.y - 10), color: .white, width: 1.4)
-    line(context, a: point, b: CGPoint(x: point.x + 7, y: point.y + 4), color: .white, width: 1.4)
-    context.draw(
-      Text(title).font(.callout.weight(.semibold)).foregroundStyle(.white),
-      at: CGPoint(x: point.x + (labelLeft ? -24 : 24), y: point.y),
-      anchor: labelLeft ? .trailing : .leading)
-  }
-
-  private func label(_ context: GraphicsContext, _ text: String, at point: CGPoint) {
-    context.draw(
-      Text(text).font(.caption.weight(.semibold)).foregroundStyle(.white),
-      at: point, anchor: .leading)
-  }
-
-  private func dot(_ context: GraphicsContext, point: CGPoint, radius: Double, color: Color) {
-    context.fill(
-      Path(
-        ellipseIn: CGRect(
-          x: point.x - radius, y: point.y - radius,
-          width: 2 * radius, height: 2 * radius)), with: .color(color))
-  }
-
-  private func line(
-    _ context: GraphicsContext, a: CGPoint, b: CGPoint, color: Color,
-    width: Double = 1, dash: [CGFloat] = []
-  ) {
-    var path = Path()
-    path.move(to: a)
-    path.addLine(to: b)
-    context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, dash: dash))
+    context.drawLine(from: point, to: CGPoint(x: point.x, y: point.y - 10), color: .white, width: 1.4)
+    context.drawLine(from: point, to: CGPoint(x: point.x + 7, y: point.y + 4), color: .white, width: 1.4)
+    context.drawLabel(
+      title, at: CGPoint(x: point.x + (labelLeft ? -24 : 24), y: point.y),
+      font: .callout.weight(.semibold), anchor: labelLeft ? .trailing : .leading)
   }
 }

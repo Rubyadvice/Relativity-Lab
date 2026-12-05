@@ -22,7 +22,7 @@ struct GlassSelection<Value: Hashable>: View {
   }
 
   var body: some View {
-    if #available(macOS 26, *), !reduceTransparency {
+    if #available(iOS 26, macOS 26, *), !reduceTransparency {
       HStack(spacing: 2) {
         ForEach(options, id: \.self) { value in
           Button {
@@ -62,27 +62,5 @@ struct GlassSelection<Value: Hashable>: View {
         Text(label(value)).tag(value)
       }
     }.pickerStyle(.segmented).labelsHidden()
-  }
-}
-
-struct InstrumentSelection<Value: Hashable>: View {
-  let title: String
-  @Binding var selection: Value
-  let options: [Value]
-  let label: (Value) -> String
-
-  init(_ title: String, selection: Binding<Value>, options: [Value], label: @escaping (Value) -> String) {
-    self.title = title
-    _selection = selection
-    self.options = options
-    self.label = label
-  }
-
-  var body: some View {
-    Picker(title, selection: $selection) {
-      ForEach(options, id: \.self) { Text(label($0)).tag($0) }
-    }
-    .pickerStyle(.segmented)
-    .labelsHidden()
   }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Event {
+public struct Event: Sendable, Equatable {
   // Light-years and years, with c = 1.
   public let x: Double, t: Double
   public init(_ x: Double, _ t: Double) {
@@ -8,25 +8,39 @@ public struct Event {
     self.t = t
   }
   public func boosted(_ beta: Double) -> Event {
+    precondition(abs(beta) < 1, "Relative speed |beta| must be less than 1.")
     let gamma = 1 / sqrt(1 - beta * beta)
     return Event(gamma * (x - beta * t), gamma * (t - beta * x))
   }
 }
 
 public enum Field {
-  public static func solarDeflection(impactRadii: Double) -> Double {
-    4 * 1476.625 / (695_700_000 * impactRadii) * 180 / .pi * 3600
-  }
+  /// GM_sun / c² in metres.
+  public static let solarGravitationalRadius = 1476.625
+  /// Nominal solar radius in metres.
+  public static let solarRadius = 695_700_000.0
   public static let earthGM = 3.986004418e14
   public static let c = 299792458.0
-  public static func tide(radius: Double) -> Double { earthGM / pow(radius, 3) }
+
+  public static func solarDeflection(impactRadii: Double) -> Double {
+    precondition(impactRadii > 0, "Impact parameter must be positive.")
+    return 4 * solarGravitationalRadius / (solarRadius * impactRadii) * 180 / .pi * 3600
+  }
+  public static func tide(radius: Double) -> Double {
+    precondition(radius > 0, "Radius must be positive.")
+    return earthGM / pow(radius, 3)
+  }
   // Initially comoving particles, leading short-time term in the local falling frame.
   public static func cloud(radius: Double, seconds: Double) -> (radial: Double, transverse: Double)
   {
     let q = tide(radius: radius) * seconds * seconds
     return (1 + q, 1 - q / 2)
   }
-  public static func lapse(_ r: Double, gm: Double) -> Double { sqrt(1 - 2 * gm / (c * c * r)) }
+  public static func lapse(_ r: Double, gm: Double) -> Double {
+    let factor = 1 - 2 * gm / (c * c * r)
+    precondition(r > 0 && factor > 0, "Radius must lie outside the Schwarzschild radius.")
+    return sqrt(factor)
+  }
   // Outer/inner clock rate minus one. Rationalized to retain Earth-scale precision.
   public static func excess(inner: Double, height: Double, gm: Double) -> Double {
     let outer = inner + height
@@ -36,14 +50,21 @@ public enum Field {
   }
 }
 
-public struct OrbitPoint {
+public struct OrbitPoint: Sendable, Equatable {
   public let angle: Double, radius: Double
 }
-public struct Orbit {
+public struct Orbit: Sendable, Equatable {
   public let points: [OrbitPoint], periapses: [Double]
-  public static let mercury = 1476.625 / (57.90905e9 * (1 - pow(0.20563, 2)))
+  public static let mercurySemiMajorAxis = 57.90905e9
+  public static let mercuryEccentricity = 0.20563
+  public static let mercury =
+    Field.solarGravitationalRadius
+    / (mercurySemiMajorAxis * (1 - pow(mercuryEccentricity, 2)))
   // y = p/r, p = h²/GM, k = GM/(p c²). Primes denote azimuth derivatives.
-  public init(k: Double, eccentricity e: Double = 0.20563, steps: Int = 1600, turns: Int = 9) {
+  public init(
+    k: Double, eccentricity e: Double = mercuryEccentricity, steps: Int = 1600, turns: Int = 9
+  ) {
+    precondition(steps > 0 && turns > 0, "Orbit integration requires positive steps and turns.")
     let h = 2 * Double.pi / Double(steps)
     var y = 1 + e
     var v = 0.0
@@ -75,10 +96,10 @@ public struct Orbit {
 
 /// Einstein's train experiment, with light-years and years as units (c = 1).
 /// Both strikes occur at platform time zero, one light-year on either side of the passenger.
-public struct TrainLightning {
+public struct TrainLightning: Sendable, Equatable {
   public let speed: Double
 
-  public enum Bolt: CaseIterable {
+  public enum Bolt: CaseIterable, Sendable {
     case rear, front
 
     public var direction: Double { self == .rear ? 1 : -1 }
@@ -121,7 +142,7 @@ public struct TrainLightning {
 
 /// Three beads released together at a radius of 7,000 km from Earth's center.
 /// The central bead sets the origin of the tidal measurement.
-public struct FallingCabin {
+public struct FallingCabin: Sendable, Equatable {
   public static let radius = 7_000_000.0
   public static let exampleTime = 40.0
   public let freeFall: Bool
@@ -131,7 +152,7 @@ public struct FallingCabin {
   public var duration: Double { freeFall ? 45 : 0.36 }
   public var accelerometer: Double { freeFall ? 0 : Field.earthGM / pow(Self.radius, 2) }
 
-  public struct Sample {
+  public struct Sample: Sendable, Equatable {
     public let radial: Double
     public let transverse: Double
     public let commonDrop: Double
@@ -148,8 +169,8 @@ public struct FallingCabin {
 }
 
 /// Supported clocks in a static spherical exterior, using Schwarzschild areal radii.
-public struct GravitationalClocks {
-  public enum Body: String, CaseIterable {
+public struct GravitationalClocks: Sendable, Equatable {
+  public enum Body: String, CaseIterable, Sendable {
     case earth, compactStar
 
     public var baseRadius: Double { self == .earth ? 6_371_000 : 15_000 }
@@ -183,7 +204,7 @@ public struct GravitationalClocks {
   }
 }
 
-public enum OrbitPreset: String, CaseIterable {
+public enum OrbitPreset: String, CaseIterable, Sendable {
   case mercury
   case compact
 

@@ -1,23 +1,42 @@
-import Combine
 import RelativityPhysics
 import SwiftUI
 
 enum MercuryArtwork {
   static let image = bundledArtwork("MercurySun")
-  static let starfield = bundledArtwork("MercuryStarfield")
+  static let planet = bundledArtwork("MercuryPlanet")
 }
 
 struct ImmersiveMercury: View {
   @Binding var preset: OrbitPreset
   @Binding var cycle: Double
-  @Binding var closeUp: Bool
+  let closeUp: ExperimentDisplay
   @Binding var newtonian: Bool
-  let fromReader: Bool
   let close: () -> Void
+
+  var body: some View {
+    ExperimentPages(selection: $preset, pages: OrbitPreset.allCases, label: { $0 == .mercury ? "Mercury" : "Compact orbit" }) { page, active in
+      MercuryPage(
+        preset: page, cycle: active ? $cycle : .constant(0), closeUp: closeUp, newtonian: $newtonian,
+        active: active
+      ).allowsHitTesting(active).disabled(!active)
+    }
+    .background { ImmersiveBackdrop(artwork: SpaceArtwork.starfield) }
+    .environment(\.colorScheme, .dark)
+    .platformExitCommand(perform: close)
+    .onChange(of: preset) { cycle = 0 }
+  }
+}
+
+private struct MercuryPage: View {
+  let preset: OrbitPreset
+  @Binding var cycle: Double
+  let closeUp: ExperimentDisplay
+  @Binding var newtonian: Bool
+
+  let active: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var playing = false
-  private let timer = Timer.publish(every: 1.0 / 30, on: .main, in: .common).autoconnect()
   private let limit = 8.0
   private var orbit: Orbit { preset.orbit }
   private var completed: Int { min(Int(limit), max(0, Int(cycle))) }
@@ -26,78 +45,51 @@ struct ImmersiveMercury: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      ZStack(alignment: .topLeading) {
-        spaceBackdrop
-        Canvas { context, size in
-          if closeUp {
-            drawPerihelion(context, size: size)
-          } else {
-            drawOrbits(context, size: size)
-          }
-        }.id(closeUp).transition(.opacity).accessibilityHidden(true)
-        ExperimentHeader(
-          title: preset == .mercury
-            ? "Mercury’s perihelion precession" : "Perihelion in a compact orbit",
-          subtitle: closeUp
+      VStack(alignment: .leading, spacing: 0) {
+        ExperimentInfoTile(
+          subtitle: closeUp == .combined
+            ? "Compare the orbit and perihelion direction at the same instant."
+            : closeUp == .diagram
             ? "Compare the direction of closest approach after each completed orbit."
             : "Follow the orbit and mark each closest approach to the Sun.",
-          fromReader: fromReader, close: close
-        ).padding(28)
-        VStack {
-          Spacer()
-          Text(legend).font(.caption).foregroundStyle(.secondary)
-            .padding(8).background(.black.opacity(0.62), in: Capsule())
-        }.padding(20).allowsHitTesting(false)
+          scrollHint: isTouchPlatform
+            ? "Drag vertically to scrub orbital cycles."
+            : "Scroll to scrub orbital cycles.",
+          note: legend
+        )
+        ExperimentComparison(display: closeUp, sceneTitle: "Orbit", diagramTitle: "Perihelion") { diagram in
+          Canvas { context, size in
+            if diagram { drawPerihelion(context, size: size) } else { drawOrbits(context, size: size) }
+          }.accessibilityHidden(true)
+        }.id(closeUp).transition(.opacity)
       }.clipped().animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: closeUp)
+      .sceneScroll(active: active) { fraction in
+        playing = false
+        cycle = min(limit, max(0, cycle + fraction * limit))
+      }
       .environment(\.colorScheme, .dark)
-      Divider()
       controls
     }
-    .background {
-      ImmersiveBackdrop(artwork: MercuryArtwork.starfield)
-    }.environment(\.colorScheme, .dark)
-    .onExitCommand(perform: close)
+
+    .onChange(of: active) { if !active { playing = false } }
     .onChange(of: reduceMotion) { playing = false }
-    .onChange(of: preset) {
-      playing = false
-      cycle = 0
-    }
-    .onReceive(timer) { _ in
-      guard playing else { return }
-      cycle = min(limit, cycle + 1.0 / 100)
+    .playbackLoop(active: active && playing) { dt in
+      cycle = min(limit, cycle + 0.3 * dt)
       if cycle == limit { playing = false }
     }
-  }
-
-  private var spaceBackdrop: some View {
-    ZStack {
-      Color(red: 0.025, green: 0.040, blue: 0.064)
-      if let artwork = MercuryArtwork.starfield {
-        GeometryReader { stage in
-          artwork.resizable().scaledToFill()
-            .frame(width: stage.size.width, height: stage.size.height)
-            .clipped()
-        }.opacity(0.82)
-      }
-      RadialGradient(
-        colors: [.black.opacity(0.28), .clear], center: UnitPoint(x: 0.49, y: 0.56),
-        startRadius: 40, endRadius: 360)
-      LinearGradient(
-        stops: [
-          .init(color: .black.opacity(0.64), location: 0),
-          .init(color: .clear, location: 0.37),
-          .init(color: .clear, location: 0.76),
-          .init(color: .black.opacity(0.32), location: 1),
-        ],
-        startPoint: .top, endPoint: .bottom)
-    }.allowsHitTesting(false).accessibilityHidden(true)
+    #if os(iOS)
+      .sensoryFeedback(.selection, trigger: completed)
+    #endif
   }
 
   private var legend: String {
-    if closeUp {
+    if preset == .compact && closeUp != .diagram {
+      return "Sun and planet illustrations enlarged · compact-orbit angles shown at true scale"
+    }
+    if closeUp != .scene {
       return preset == .mercury
         ? "Sun enlarged · angular shift magnified 500,000× · readouts show the actual angle"
-        : "Compact-orbit teaching model · angles shown at true scale"
+        : "Sun illustration enlarged · compact-orbit angles shown at true scale"
     }
     return "Orbital shapes at true relative scale · body markers enlarged"
   }
@@ -105,29 +97,25 @@ struct ImmersiveMercury: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 18) {
-        InstrumentSelection(
-          "Orbit model", selection: $preset, options: [OrbitPreset.mercury, OrbitPreset.compact]
-        ) {
-          $0 == OrbitPreset.mercury ? "Mercury" : "Compact orbit"
-        }
         Toggle("Newtonian reference", isOn: $newtonian)
         Spacer()
       }
       HStack(spacing: 14) {
-        Button {
-          if cycle >= limit { cycle = 0 }
-          playing.toggle()
-        } label: {
-          Label(playing ? "Pause" : "Play", systemImage: playing ? "pause.fill" : "play.fill")
-        }.disabled(reduceMotion).keyboardShortcut(.space, modifiers: [])
-        Button("Next perihelion") {
-          playing = false
-          cycle = min(limit, floor(cycle) + 1)
-        }.keyboardShortcut(.rightArrow, modifiers: [])
-        Button("Reset") {
-          playing = false
-          cycle = 0
-        }
+        ExperimentPlayback(
+          playing: playing, stepTitle: "Next perihelion",
+          togglePlayback: {
+            if cycle >= limit { cycle = 0 }
+            playing.toggle()
+          },
+          step: {
+            playing = false
+            cycle = min(limit, floor(cycle) + 1)
+          },
+          reset: {
+            playing = false
+            cycle = 0
+          }
+        )
         Slider(value: $cycle, in: 0...limit, onEditingChanged: { _ in playing = false })
           .accessibilityLabel("Radial cycles")
         Text(number(cycle, 2) + " cycles").monospacedDigit().frame(width: 107, alignment: .trailing)
@@ -146,7 +134,7 @@ struct ImmersiveMercury: View {
           : "The compact preset uses the same model with stronger curvature so the advance is visible within a few cycles."
       )
       .font(.caption).foregroundStyle(.secondary)
-    }.experimentShelf()
+    }.experimentShelf(active: active)
   }
 
   private func angleString(_ radians: Double) -> String {
@@ -188,16 +176,25 @@ struct ImmersiveMercury: View {
     drawPrimary(context, at: center, radius: scale * orbit.radius(atAngle: 0) * 0.28)
     for index in 0...completed {
       let angle = orbit.angle(atCycle: Double(index))
-      dot(context, at: position(angle, orbit.radius(atAngle: angle)), radius: 3.5, color: amber)
+      context.drawDot(at: position(angle, orbit.radius(atAngle: angle)), radius: 3.5, color: amber)
     }
     let planet = position(currentAngle, orbit.radius(atAngle: currentAngle))
-    dot(context, at: planet, radius: min(12, max(5, scale * widest * 0.045)), color: .white)
-    label(
-      context, "Relativistic path", at: CGPoint(x: size.width * 0.70, y: size.height * 0.72),
+    if let artwork = MercuryArtwork.planet {
+      let diameter = min(40, max(22, scale * widest * 0.16))
+      let bounds = CGRect(
+        x: planet.x - diameter / 2, y: planet.y - diameter / 2,
+        width: diameter, height: diameter
+      )
+      context.draw(context.resolve(artwork), in: bounds)
+    } else {
+      context.drawDot(at: planet, radius: min(12, max(5, scale * widest * 0.045)), color: .white)
+    }
+    context.drawLabel(
+      "Relativistic path", at: CGPoint(x: size.width * 0.70, y: size.height * 0.72),
       color: aqua)
     if newtonian {
-      label(
-        context, "Newtonian reference", at: CGPoint(x: size.width * 0.70, y: size.height * 0.78),
+      context.drawLabel(
+        "Newtonian reference", at: CGPoint(x: size.width * 0.70, y: size.height * 0.78),
         color: .white)
     }
   }
@@ -216,33 +213,38 @@ struct ImmersiveMercury: View {
     let markX = center.x + radius + 12
     let markY = center.y + 16
     if newtonian {
-      line(context, from: center, to: point(0), color: .white.opacity(0.67), dash: [5, 5])
-      label(context, "Newtonian · fixed direction", at: CGPoint(x: min(markX, size.width - 154), y: markY), color: .white)
+      context.drawLine(from: center, to: point(0), color: .white.opacity(0.67), dash: [5, 5])
+      context.drawLabel(
+        "Newtonian · fixed direction", at: CGPoint(x: min(markX, size.width - 154), y: markY),
+        color: .white)
     }
     for index in 0...completed {
       let theta = orbit.accumulatedAdvance(after: index) * closeUpScale
       let isCurrent = index == completed
       let color = amber.opacity(isCurrent ? 1 : 0.27)
-      line(context, from: center, to: point(theta), color: color)
-      dot(context, at: point(theta), radius: isCurrent ? 5 : 2.5, color: color)
+      context.drawLine(from: center, to: point(theta), color: color)
+      context.drawDot(at: point(theta), radius: isCurrent ? 5 : 2.5, color: color)
     }
     let current = point(advance * closeUpScale)
-    label(
-      context, completed == 0 ? "Start of orbit" : "Perihelion " + String(completed),
+    context.drawLabel(
+      completed == 0 ? "Start of orbit" : "Perihelion " + String(completed),
       at: CGPoint(x: min(current.x + 9, size.width - 90), y: current.y - 13), color: amber)
     drawPrimary(context, at: center, radius: radius * 0.32)
   }
 
   private func drawPrimary(_ context: GraphicsContext, at center: CGPoint, radius: CGFloat) {
-    if preset == .mercury, let artwork = MercuryArtwork.image {
+    guard radius > 0 else { return }
+    if let artwork = MercuryArtwork.image {
       let halfWidth = radius * 22 / 17
-      let frame = CGRect(x: center.x - halfWidth, y: center.y - halfWidth, width: 2 * halfWidth, height: 2 * halfWidth)
+      let frame = CGRect(
+        x: center.x - halfWidth, y: center.y - halfWidth, width: 2 * halfWidth, height: 2 * halfWidth
+      )
       // Clip out the black surround so the icon overlays both charts cleanly.
       var clipped = context
       clipped.clip(to: Path(ellipseIn: frame.insetBy(dx: halfWidth - radius, dy: halfWidth - radius)))
       clipped.draw(clipped.resolve(artwork), in: frame)
     } else {
-      dot(context, at: center, radius: 13, color: .black)
+      context.drawDot(at: center, radius: 13, color: .black)
       context.stroke(
         Path(
           ellipseIn: CGRect(
@@ -261,29 +263,5 @@ struct ImmersiveMercury: View {
       trace.addLine(to: point(start + Double(index) / 280 * (end - start)))
     }
     context.stroke(trace, with: .color(color), style: StrokeStyle(lineWidth: 1.6, dash: dash))
-  }
-
-  private func line(
-    _ context: GraphicsContext, from a: CGPoint, to b: CGPoint, color: Color,
-    dash: [CGFloat] = []
-  ) {
-    var path = Path()
-    path.move(to: a)
-    path.addLine(to: b)
-    context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1.5, dash: dash))
-  }
-
-  private func dot(_ context: GraphicsContext, at point: CGPoint, radius: Double, color: Color) {
-    context.fill(
-      Path(
-        ellipseIn: CGRect(
-          x: point.x - radius, y: point.y - radius,
-          width: 2 * radius, height: 2 * radius)), with: .color(color))
-  }
-
-  private func label(_ context: GraphicsContext, _ text: String, at point: CGPoint, color: Color) {
-    context.draw(
-      Text(text).font(.caption.weight(.semibold)).foregroundStyle(color),
-      at: point, anchor: .leading)
   }
 }

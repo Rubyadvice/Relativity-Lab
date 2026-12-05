@@ -7,7 +7,9 @@ final class LabUITests: XCTestCase {
       "-recentExperiment", "Light bending",
     ]
     app.launch()
+    app.buttons["Light bending"].firstMatch.click()
     app.buttons["2 solar radii"].click()
+    XCTAssertTrue(app.staticTexts["2 solar radii"].exists)
     let measurement = app.staticTexts["0.88″"]
     XCTAssertTrue(measurement.waitForExistence(timeout: 5))
     let geometry = app.radioButtons["Geometry"]
@@ -46,7 +48,7 @@ final class LabUITests: XCTestCase {
       app.buttons["Origins and Derivations"].click()
       app.radioButtons[topic].click()
       XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3))
-      app.buttons["Lightning and the train"].click()
+      app.buttons["Immersive train"].click()
       XCTAssertTrue(app.buttons["Step"].exists)
     }
   }
@@ -59,7 +61,7 @@ final class LabUITests: XCTestCase {
     XCTAssertTrue(part.waitForExistence(timeout: 10))
     part.click()
     XCTAssertTrue(app.webViews.firstMatch.exists)
-    app.buttons["Lightning and the train"].click()
+    app.buttons["Immersive train"].click()
     XCTAssertTrue(app.buttons["Step"].exists)
   }
   func testAtlas() {
@@ -75,8 +77,9 @@ final class LabUITests: XCTestCase {
       "Mercury’s perihelion precession", "Minkowski spacetime", "Special relativity",
       "Energy–momentum tensor",
     ] {
-      app.popUpButtons.firstMatch.click()
-      app.menuItems[title].click()
+      let concept = app.scrollViews.buttons[title].firstMatch
+      XCTAssertTrue(concept.waitForExistence(timeout: 3))
+      concept.click()
       XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3))
       XCTAssertTrue(app.sliders.firstMatch.exists)
     }
@@ -106,6 +109,11 @@ final class LabUITests: XCTestCase {
       "Lightning and the train", "The falling laboratory", "Clocks at different heights",
       "Mercury’s turning orbit",
     ] {
+      if !app.disclosureTriangles["Guided Labs Archive"].exists {
+        app.buttons["Home"].firstMatch.click()
+      }
+      let archive = app.disclosureTriangles["Guided Labs Archive"]
+      if !app.buttons[name].exists { archive.click() }
       app.buttons[name].click()
       app.buttons["Step"].click()
       app.buttons["Explain"].click()
@@ -116,4 +124,19 @@ final class LabUITests: XCTestCase {
       XCTAssertTrue(app.buttons["Hide explanation"].exists)
     }
   }
+  func testHomeOpensMercuryAndCombinedDisplaysBothViews() {
+    let app = XCUIApplication()
+    app.launch()
+    XCTAssertTrue(app.staticTexts["Immersive Experiments"].waitForExistence(timeout: 5))
+    app.buttons["Immersive Mercury"].click()
+    let combined = app.radioButtons["Combined"]
+    XCTAssertTrue(combined.waitForExistence(timeout: 5))
+    combined.click()
+    XCTAssertTrue(app.staticTexts["Orbit"].exists)
+    XCTAssertTrue(app.staticTexts["Perihelion"].exists)
+    app.buttons["Reset"].click()
+    app.buttons["Next perihelion"].click()
+    XCTAssertTrue(app.staticTexts["1.00 cycles"].exists)
+  }
+
 }
