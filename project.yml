@@ -19,6 +19,8 @@ targets:
     sources:
       - path: App
         excludes: ["RelativityLab.entitlements", "Info.plist"]
+      - path: Explanation.md
+        buildPhase: resources
       - path: References
         type: folder
         buildPhase: resources

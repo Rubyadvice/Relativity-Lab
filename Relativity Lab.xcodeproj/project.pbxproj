@@ -34,6 +34,7 @@
 		CDE6CDDCFFEA09CE82991919 /* ExperimentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1AC0D6A2BD82639D1609C84 /* ExperimentGallery.swift */; };
 		D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */; };
 		DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
+		E3D426AABCA986923CA654D4 /* Explanation.md in Resources */ = {isa = PBXBuildFile; fileRef = 434BCBF92DED8A26E96DAB8E /* Explanation.md */; };
 		E8CA94D764D929B5592E43EB /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
 		F3BBECA942F2BA089BDE183E /* Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7736CD707D5D2F9BC40F57 /* Physics.swift */; };
 		F96406C80CE28D4FA692B4F5 /* ImmersiveCabin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */; };
@@ -103,6 +104,7 @@
 		3DBA499D0A5B041AEE021901 /* LabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabApp.swift; sourceTree = "<group>"; };
 		3FA103C6F9CDA4B7E9F55DA5 /* Relativity Lab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Relativity Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4117264D0375D63E53CA4C1C /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
+		434BCBF92DED8A26E96DAB8E /* Explanation.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Explanation.md; sourceTree = "<group>"; };
 		4475FA53581631C5082DD49B /* ExplanationReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplanationReader.swift; sourceTree = "<group>"; };
 		5A602F64F4015468463EACE5 /* RedshiftEarth.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = RedshiftEarth.png; sourceTree = "<group>"; };
 		5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RelativityPhysics.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -165,6 +167,7 @@
 		717A6DB7B2A644DDAEBB356F = {
 			isa = PBXGroup;
 			children = (
+				434BCBF92DED8A26E96DAB8E /* Explanation.md */,
 				825132FF9A3D51ADC1837E61 /* References */,
 				C59BBB50499C10EC997E889E /* App */,
 				3781B013B3E144EF699FE6D6 /* Physics */,
@@ -348,6 +351,7 @@
 				35557CB710AA079DE8ECCF43 /* Eclipse.png in Resources */,
 				9C771EFD315711B11C08CD10 /* Embankment.png in Resources */,
 				6AB947C2DEBBA400DBD5DB54 /* Explanation.html in Resources */,
+				E3D426AABCA986923CA654D4 /* Explanation.md in Resources */,
 				807D8F079BAB79D260E23F50 /* MercuryStarfield.png in Resources */,
 				8F51F2715013B222C4A23DC3 /* MercurySun.png in Resources */,
 				54F32EA2EEF1455128877F36 /* RedshiftEarth.png in Resources */,

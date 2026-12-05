@@ -6,193 +6,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Explanation</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
-    html {
-      color: #1a1a1a;
-      background-color: #fdfdfd;
+    :root {
+      color-scheme: light dark;
+      --paper: #f8f9fb;
+      --ink: #18232c;
+      --link: #08646a;
+      --rule: #b7c4cc;
+      --panel: #eaf0f3;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.66 -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #111920;
+        --ink: #e6edf1;
+        --link: #92dcdd;
+        --rule: #52646e;
+        --panel: #19262e;
+      }
+    }
+
     body {
-      margin: 0 auto;
-      max-width: 36em;
-      padding-left: 50px;
-      padding-right: 50px;
-      padding-top: 50px;
-      padding-bottom: 50px;
-      hyphens: auto;
-      overflow-wrap: break-word;
-      text-rendering: optimizeLegibility;
-      font-kerning: normal;
+      max-width: 76ch;
+      margin: auto;
+      padding: 2rem clamp(1rem, 4vw, 2.5rem) 5rem;
+      overflow-wrap: anywhere;
     }
-    @media (max-width: 600px) {
-      body {
-        font-size: 0.9em;
-        padding: 12px;
-      }
-      h1 {
-        font-size: 1.8em;
-      }
+
+    h1, h2, h3, h4, h5 {
+      font-family: Georgia, serif;
+      line-height: 1.25;
+      margin: 1.5em 0 .55em;
     }
+
+    h1 { font-size: clamp(1.85rem, 4vw, 2.6rem); margin-top: 0; }
+    h2 { font-size: 1.7rem; }
+    h3 { font-size: 1.35rem; }
+    h4, h5 { font-size: 1.1rem; }
+    [id] { scroll-margin-top: 1.25rem; }
+    a { color: var(--link); text-underline-offset: .16em; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    nav { background: var(--panel); border-radius: .75rem; padding: 1rem 1.25rem; }
+    nav h2 { font: 600 1rem/1.4 -apple-system, sans-serif; margin: 0 0 .65rem; }
+    nav p { margin-bottom: 0; }
+    nav ul { list-style: none; padding-inline-start: 1rem; }
+    nav > ul { padding: 0; margin: 0; }
+    nav li { margin-block: .35rem; }
+    nav > ul > li { margin-block: .65rem; }
+    nav > ul > li > a { font-weight: 600; }
+    math[display="block"], table, pre { display: block; max-width: 100%; overflow-x: auto; }
+    math[display="block"] { padding: .75rem 0; color: var(--link); }
+    table { border-collapse: collapse; font-size: .93rem; }
+    td, th { padding: .5rem; text-align: left; border: 1px solid var(--rule); }
+    th { background: var(--panel); }
+    hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+    figure img { max-width: 100%; }
+    figcaption { margin-top: .5rem; font-size: .92rem; }
+    .ray-measurement { color: var(--link); }
+    @media (prefers-contrast: more) { nav { border: 1px solid currentColor; } }
     @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
-    p {
-      margin: 1em 0;
-    }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
-    }
-    img {
-      max-width: 100%;
-    }
-    svg {
-      height: auto;
-      max-width: 100%;
-    }
-    h1, h2, h3, h4, h5, h6 {
-      margin-top: 1.4em;
-    }
-    h5, h6 {
-      font-size: 1em;
-      font-style: italic;
-    }
-    h6 {
-      font-weight: normal;
-    }
-    ol, ul {
-      padding-left: 1.7em;
-      margin-top: 1em;
-    }
-    li > ol, li > ul {
-      margin-top: 0;
-    }
-    blockquote {
-      margin: 1em 0 1em 1.7em;
-      padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
-      color: #606060;
-    }
-    code {
-      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-      font-size: 85%;
-      margin: 0;
-      hyphens: manual;
-    }
-    pre {
-      margin: 1em 0;
-      overflow: auto;
-    }
-    pre code {
-      padding: 0;
-      overflow: visible;
-      overflow-wrap: normal;
-    }
-    .sourceCode {
-     background-color: transparent;
-     overflow: visible;
-    }
-    hr {
-      border: none;
-      border-top: 1px solid #1a1a1a;
-      height: 1px;
-      margin: 1em 0;
-    }
-    table {
-      margin: 1em 0;
-      border-collapse: collapse;
-      width: 100%;
-      overflow-x: auto;
-      display: block;
-      font-variant-numeric: lining-nums tabular-nums;
-    }
-    table caption {
-      margin-bottom: 0.75em;
-    }
-    tbody {
-      margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
-    }
-    th {
-      border-top: 1px solid #1a1a1a;
-      padding: 0.25em 0.5em 0.25em 0.5em;
-    }
-    td {
-      padding: 0.125em 0.5em 0.25em 0.5em;
-    }
-    header {
-      margin-bottom: 4em;
-      text-align: center;
-    }
-    #TOC li {
-      list-style: none;
-    }
-    #TOC ul {
-      padding-left: 1.3em;
-    }
-    #TOC > ul {
-      padding-left: 0;
-    }
-    #TOC a {
-      text-underline-offset: .16em;
-    }
-    code{white-space: pre-wrap;}
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
+      :root { color-scheme: light; --paper: white; --ink: black; }
+      h2, h3, h4 { break-after: avoid; }
     }
   </style>
-  <style>
-  :root {color-scheme:light dark;background:#f8f9fb;color:#18232c;font:17px/1.66 -apple-system,BlinkMacSystemFont,sans-serif}body{max-width:52rem;margin:auto;padding:1.6rem 2rem 5rem}h1,h2,h3,h4{font-family:Georgia,serif;line-height:1.25}h1{font-size:2rem}a{color:#08646a}nav{background:#eaf0f3;border-radius:.6rem;padding:1rem 1.4rem}nav ul{padding-left:1.2rem}nav>ul{margin:0}nav li{margin:.35rem 0}math[display=block]{display:block;overflow-x:auto;padding:1rem 0;color:#185b60}table{border-collapse:collapse;font-size:.93rem}td,th{padding:.55rem;text-align:left;border:1px solid #b7c4cc}hr{border:0;border-top:1px solid #b7c4cc;margin:2rem 0}
-  @media (prefers-color-scheme: dark) {
-      :root {background:#111920;color:#e6edf1}
-      a {color:#80dad5}
-      nav {background:#19262e}
-      math[display=block] {color:#b7e9e6}
-      td,th,hr {border-color:#42535e}
-    }
-    a:focus-visible {outline: 3px solid currentColor; outline-offset: 3px}
-    @media (prefers-contrast: more) {nav {border: 1px solid currentColor} a {text-decoration: underline}}
-    .ray-measurement {color:#08646a}
-    @media (prefers-color-scheme: dark) {.ray-measurement {color:#92dcdd}}
-</style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title"> </h1>
+<header>
+<h1 id="general-relativity-a-comprehensive-multi-level-guide">General
+Relativity: A Comprehensive Multi-Level Guide</h1>
+<p>This guide explores the five foundational pillars of Albert
+Einstein’s General Theory of Relativity across three distinct levels of
+depth.</p>
+<ol>
+<li><strong>Part I: PhD / Post-Graduate Level</strong> — Rigorous
+differential geometry, variational principles, and post-Newtonian
+physics.</li>
+<li><strong>Part II: Undergraduate Level</strong> — Core tensor
+calculus, physical derivations, and the Schwarzschild solution.</li>
+<li><strong>Part III: High School Level</strong> — Intuition-first
+explanations, thought experiments, and real-world applications.</li>
+</ol>
 </header>
-<nav id="TOC" role="doc-toc">
+<nav id="TOC" role="doc-toc" aria-labelledby="contents-title">
+<h2 id="contents-title">Contents</h2>
 <ul>
-<li><a href="#general-relativity-a-comprehensive-multi-level-guide"
-id="toc-general-relativity-a-comprehensive-multi-level-guide">General
-Relativity: A Comprehensive Multi-Level Guide</a></li>
 <li><a href="#part-i-phd-post-graduate-level"
 id="toc-part-i-phd-post-graduate-level">Part I: PhD / Post-Graduate
 Level</a>
@@ -267,23 +166,14 @@ Matching Newton—and Beating Him in Three Classic Tests</a></li>
 </ul></li>
 </ul>
 <p><a href="#solar-deflection-figure">Light-bending experiment</a></p></nav>
-<h1 id="general-relativity-a-comprehensive-multi-level-guide">General
-Relativity: A Comprehensive Multi-Level Guide</h1>
-<p>This guide explores the five foundational pillars of Albert
-Einstein’s General Theory of Relativity across three distinct levels of
-depth: 1. <strong>Part I: PhD / Post-Graduate Level</strong> — Rigorous
-differential geometry, variational principles, and post-Newtonian
-physics. 2. <strong>Part II: Undergraduate Level</strong> — Core tensor
-calculus, physical derivations, and the Schwarzschild solution. 3.
-<strong>Part III: High School Level</strong> — Intuition-first
-explanations, thought experiments, and real-world applications.</p>
+<main>
 <hr />
-<h1 id="part-i-phd-post-graduate-level">Part I: PhD / Post-Graduate
-Level</h1>
-<h2
+<h2 id="part-i-phd-post-graduate-level">Part I: PhD / Post-Graduate
+Level</h2>
+<h3
 id="physical-motivation-for-extending-relativity-and-the-requirement-of-general-covariance">1.
 Physical Motivation for Extending Relativity and the Requirement of
-General Covariance</h2>
+General Covariance</h3>
 <p>Special Relativity (SR) resolves the tension between Newtonian
 mechanics and Maxwellian electrodynamics by replacing Galilean
 invariance with invariance under the Poincaré group
@@ -358,10 +248,10 @@ play a dual role unique among physical fields—they simultaneously define
 the chronogeometric properties of spacetime (rods, clocks, and causal
 light cones) and serve as the dynamical gravitational potentials.</p>
 <hr />
-<h2
+<h3
 id="tensor-calculus-on-lorentzian-manifolds-metric-geodesics-and-curvature">2.
 Tensor Calculus on Lorentzian Manifolds: Metric, Geodesics, and
-Curvature</h2>
+Curvature</h3>
 <p>To formulate physical laws independently of coordinate charts,
 General Relativity employs the absolute differential calculus developed
 by Gauss, Riemann, Christoffel, Ricci, and Levi-Civita. Throughout this
@@ -373,8 +263,8 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mo>,</mo><mi>−</mi><mo>,</mo><mi>−</mi><mo>,</mo><mi>+</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-,-,-,+)</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>4</mn></msup><mo>=</mo><mi>c</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">x^4 = ct</annotation></semantics></math>).</p>
-<h3 id="the-metric-tensor-and-tensor-algebra">The Metric Tensor and
-Tensor Algebra</h3>
+<h4 id="the-metric-tensor-and-tensor-algebra">The Metric Tensor and
+Tensor Algebra</h4>
 <p>Spacetime is modeled as a smooth four-dimensional manifold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℳ</mi><annotation encoding="application/x-tex">\mathcal{M}</annotation></semantics></math>
 equipped with a symmetric, non-degenerate
@@ -415,9 +305,9 @@ transforms as a scalar density of weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+2</annotation></semantics></math>,
 the invariant four-dimensional volume element is
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>V</mi><mo>=</mo><msqrt><mrow><mi>−</mi><mi>g</mi></mrow></msqrt><mspace width="0.167em"></mspace><msup><mi>d</mi><mn>4</mn></msup><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">dV = \sqrt{-g}\,d^4x.</annotation></semantics></math></p>
-<h3
+<h4
 id="covariant-differentiation-and-the-levi-civita-connection">Covariant
-Differentiation and the Levi-Civita Connection</h3>
+Differentiation and the Levi-Civita Connection</h4>
 <p>On a curved manifold, tangent spaces at distinct points are not
 canonically identified, so the partial derivative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>ν</mi></msub><msup><mi>V</mi><mi>μ</mi></msup></mrow><annotation encoding="application/x-tex">\partial_\nu V^\mu</annotation></semantics></math>
@@ -450,7 +340,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">Γ</mi><mrow><mi>μ</mi><mi>ν</mi></mrow><mi>λ</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Gamma^\lambda_{\mu\nu}(p) = 0</annotation></semantics></math>.
 Consequently, the connection coefficients represent the frame-dependent
 local gravitational field strength.</p>
-<h3 id="geodesics">Geodesics</h3>
+<h4 id="geodesics">Geodesics</h4>
 <p>In SR, free particles traverse straight lines of extremal proper
 time. Generalizing this principle to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℳ</mi><mo>,</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathcal{M}, g)</annotation></semantics></math>
@@ -470,8 +360,8 @@ in the geometric-optics limit follow null geodesics. Gravity is thereby
 geometrised out of the equations of motion: there is no gravitational
 force, only inertial motion along the curved geometry of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℳ</mi><annotation encoding="application/x-tex">\mathcal{M}</annotation></semantics></math>.</p>
-<h3 id="the-riemann-christoffel-tensor-and-spacetime-curvature">The
-Riemann-Christoffel Tensor and Spacetime Curvature</h3>
+<h4 id="the-riemann-christoffel-tensor-and-spacetime-curvature">The
+Riemann-Christoffel Tensor and Spacetime Curvature</h4>
 <p>While first derivatives of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>
 (encoded in
@@ -532,8 +422,8 @@ identity twice produces a divergence-free symmetric
 tensor:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>≡</mo><msub><mi>R</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>R</mi><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mi>μ</mi></msup><msub><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>≡</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">G_{\mu\nu} \equiv R_{\mu\nu} - \frac{1}{2} R g_{\mu\nu}, \qquad \nabla^\mu G_{\mu\nu} \equiv 0.</annotation></semantics></math></p>
 <hr />
-<h2 id="derivation-of-the-gravitational-field-equations">3. Derivation
-of the Gravitational Field Equations</h2>
+<h3 id="derivation-of-the-gravitational-field-equations">3. Derivation
+of the Gravitational Field Equations</h3>
 <p>With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>
 generalizing the Newtonian potential
@@ -549,8 +439,8 @@ equation
 in a generally covariant manner. This can be established through two
 complementary derivations: Einstein’s geometric-axiomatic argument and
 the Einstein-Hilbert variational principle.</p>
-<h3 id="geometric-and-axiomatic-construction">Geometric and Axiomatic
-Construction</h3>
+<h4 id="geometric-and-axiomatic-construction">Geometric and Axiomatic
+Construction</h4>
 <p>In empty space
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_{\mu\nu} = 0</annotation></semantics></math>),
 requiring
@@ -612,8 +502,8 @@ gives
 allowing the field equations to be written in their equivalent
 trace-reversed form:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>−</mo><mi mathvariant="normal">Λ</mi><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>π</mi><mi>G</mi></mrow><msup><mi>c</mi><mn>4</mn></msup></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">R_{\mu\nu} - \Lambda g_{\mu\nu} = \frac{8\pi G}{c^4}\left(T_{\mu\nu} - \frac{1}{2} g_{\mu\nu} T\right).</annotation></semantics></math></p>
-<h3 id="variational-derivation-einstein-hilbert-action">Variational
-Derivation (Einstein-Hilbert Action)</h3>
+<h4 id="variational-derivation-einstein-hilbert-action">Variational
+Derivation (Einstein-Hilbert Action)</h4>
 <p>As independently formulated by Hilbert and refined by Einstein via
 Hamilton’s principle, the EFE arise from extremizing the simplest
 diffeomorphism-invariant action built from the curvature scalar,
@@ -676,10 +566,10 @@ hypersurface, while four coordinate (gauge) freedoms leave
 physical propagating degrees of freedom per spacetime point—the two
 polarization states of a massless spin-2 field.</p>
 <hr />
-<h2
+<h3
 id="coupling-gravity-to-matter-and-electromagnetism-maxwells-equations">4.
 Coupling Gravity to Matter and Electromagnetism (Maxwell’s
-Equations)</h2>
+Equations)</h3>
 <p>Because the Strong Equivalence Principle guarantees that all local
 non-gravitational physics reduces to SR in a freely falling frame, the
 equations governing matter and gauge fields in curved spacetime follow
@@ -697,9 +587,9 @@ explicit non-minimal curvature couplings (such as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mi>R</mi><msup><mi>ϕ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\xi R \phi^2</annotation></semantics></math>
 for scalar fields) remain permissible by general covariance unless
 excluded by minimality.</p>
-<h3
+<h4
 id="relativistic-continua-and-the-status-of-gravitational-energy">Relativistic
-Continua and the Status of Gravitational Energy</h3>
+Continua and the Status of Gravitational Energy</h4>
 <p>For a relativistic perfect fluid characterized by proper energy
 density
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\rho c^2</annotation></semantics></math>,
@@ -748,8 +638,8 @@ necessarily invoke coordinate-dependent energy-momentum pseudotensors
 (such as Einstein’s canonical pseudotensor or the symmetric
 Landau-Lifshitz pseudotensor), while coordinate-invariant total energies
 (ADM and Bondi mass) are rigorously defined only asymptotically.</p>
-<h3 id="electromagnetism-in-curved-spacetime">Electromagnetism in Curved
-Spacetime</h3>
+<h4 id="electromagnetism-in-curved-spacetime">Electromagnetism in Curved
+Spacetime</h4>
 <p>Working in Heaviside-Lorentz units (with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c = 1</annotation></semantics></math>
 for clarity in this subsection), the electromagnetic field is
@@ -833,12 +723,12 @@ density</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mi>μ</mi></msup><mo>=</mo><msup><mi>F</mi><mi>μ</mi></msup><msub><mrow></mrow><mi>ν</mi></msub><msup><mi>J</mi><mi>ν</mi></msup></mrow><annotation encoding="application/x-tex">f^\mu = F^\mu{}_\nu J^\nu</annotation></semantics></math>
 acting on charged matter.</p>
 <hr />
-<h2
+<h3
 id="the-newtonian-limit-and-the-three-classic-tests-of-general-relativity">5.
 The Newtonian Limit and the Three Classic Tests of General
-Relativity</h2>
-<h3 id="newtons-theory-as-a-first-approximation">Newton’s Theory as a
-First Approximation</h3>
+Relativity</h3>
+<h4 id="newtons-theory-as-a-first-approximation">Newton’s Theory as a
+First Approximation</h4>
 <p>General Relativity reproduces Newtonian gravity under three
 simultaneous approximations: (1) a <strong>weak field</strong>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><msub><mi>η</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>+</mo><msub><mi>h</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub></mrow><annotation encoding="application/x-tex">g_{\mu\nu} = \eta_{\mu\nu} + h_{\mu\nu}</annotation></semantics></math>
@@ -894,8 +784,8 @@ For relativistic probes
 or higher-order post-Newtonian orbits, this spatial curvature and metric
 nonlinearity generate decisive observable departures from Newtonian
 theory.</p>
-<h3 id="the-schwarzschild-spacetime-and-the-three-classic-tests">The
-Schwarzschild Spacetime and the Three Classic Tests</h3>
+<h4 id="the-schwarzschild-spacetime-and-the-three-classic-tests">The
+Schwarzschild Spacetime and the Three Classic Tests</h4>
 <p>By Birkhoff’s theorem, the unique spherically symmetric vacuum
 solution
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Lambda = 0</annotation></semantics></math>)
@@ -915,7 +805,7 @@ yielding conserved energy and angular momentum along every geodesic (and
 allowing orbits to be confined to the equatorial plane
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mi>π</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\theta = \pi/2</annotation></semantics></math>
 without loss of generality).</p>
-<h4 id="gravitational-redshift">1. Gravitational Redshift</h4>
+<h5 id="gravitational-redshift">1. Gravitational Redshift</h5>
 <p>Consider a photon of four-momentum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mi>μ</mi></msup><annotation encoding="application/x-tex">p^\mu</annotation></semantics></math>
 propagating between two static observers located at radii
@@ -947,8 +837,8 @@ verified to sub-percent precision by Pound-Rebka-Snider (1959–1964), to
 by Gravity Probe A, and to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\sim 10^{-5}</annotation></semantics></math>
 with spaceborne atomic clocks.</p>
-<h4 id="gravitational-deflection-of-light">2. Gravitational Deflection
-of Light</h4><figure style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand light-bending experiment</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
+<h5 id="gravitational-deflection-of-light">2. Gravitational Deflection
+of Light</h5><figure style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand light-bending experiment</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
 <p>For a null geodesic
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">ds^2 = 0</annotation></semantics></math>)
 in the equatorial plane, the conserved quantities
@@ -1013,8 +903,8 @@ and half from spatial curvature
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gamma = 1</annotation></semantics></math>
 in GR).</p>
-<h4 id="anomalous-precession-of-mercurys-perihelion">3. Anomalous
-Precession of Mercury’s Perihelion</h4>
+<h5 id="anomalous-precession-of-mercurys-perihelion">3. Anomalous
+Precession of Mercury’s Perihelion</h5>
 <p>For a massive test particle on a timelike geodesic
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><msup><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>μ</mi></msup><msup><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>ν</mi></msup><mo>=</mo><mi>−</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">g_{\mu\nu}\dot{x}^\mu \dot{x}^\nu = -c^2</annotation></semantics></math>,
 differentiated with respect to proper time
@@ -1082,10 +972,10 @@ self-interaction of the gravitational field
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta = 1</annotation></semantics></math>
 in GR).</p>
 <hr />
-<h1 id="part-ii-undergraduate-level">Part II: Undergraduate Level</h1>
-<h2
+<h2 id="part-ii-undergraduate-level">Part II: Undergraduate Level</h2>
+<h3
 id="physical-motivation-for-extending-relativity-and-general-covariance">1.
-Physical Motivation for Extending Relativity and General Covariance</h2>
+Physical Motivation for Extending Relativity and General Covariance</h3>
 <p>Special Relativity (SR) successfully unified space, time, and
 electromagnetism, but it only applies to <strong>inertial reference
 frames</strong>—observers moving at constant velocity in flat Minkowski
@@ -1106,7 +996,7 @@ the stage itself. Physicist Ernst Mach pointed out how unnatural it is
 to postulate a physical entity (space) that acts on matter without being
 acted upon in return.</li>
 </ul>
-<h3 id="the-equivalence-principle">The Equivalence Principle</h3>
+<h4 id="the-equivalence-principle">The Equivalence Principle</h4>
 <p>Einstein’s breakthrough came from a clue hiding in plain sight since
 Galileo: in a vacuum, a feather and a bowling ball fall with the exact
 same acceleration. In Newtonian physics, this happens because two
@@ -1140,8 +1030,8 @@ completely indistinguishable from an accelerating reference frame.
 Einstein therefore redefined what counts as an inertial frame: it is not
 a laboratory bolted to the ground, but a <strong>freely falling
 frame</strong>.</p>
-<h3 id="why-gravity-must-curve-spacetime">Why Gravity Must Curve
-Spacetime</h3>
+<h4 id="why-gravity-must-curve-spacetime">Why Gravity Must Curve
+Spacetime</h4>
 <p>If gravity is locally equivalent to acceleration, we can use Special
 Relativity in an accelerating frame to predict how gravity affects
 rulers and clocks. Consider <strong>Einstein’s rotating disk</strong>:
@@ -1163,8 +1053,8 @@ relativistic time dilation.</p>
 <p>Since measuring rods and clocks define the geometry of space and
 time, and gravity distorts both rods and clocks, <strong>gravity must
 warp the geometry of spacetime itself</strong>.</p>
-<h3 id="the-requirement-of-general-covariance">The Requirement of
-General Covariance</h3>
+<h4 id="the-requirement-of-general-covariance">The Requirement of
+General Covariance</h4>
 <p>On a flat sheet of paper, you can always lay down a neat Cartesian
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
 grid. On a curved surface like a globe, no single flat grid works
@@ -1179,8 +1069,8 @@ the equations of physics must keep the same mathematical form under
 whether the observer is moving at constant speed, accelerating, or using
 wildly distorted coordinates.</p>
 <hr />
-<h2 id="a-self-contained-primer-on-tensor-calculus">2. A Self-Contained
-Primer on Tensor Calculus</h2>
+<h3 id="a-self-contained-primer-on-tensor-calculus">2. A Self-Contained
+Primer on Tensor Calculus</h3>
 <p>To write equations that look identical in every coordinate system,
 General Relativity uses <strong>tensors</strong>. Think of a familiar
 vector in 3D space, like velocity. The physical arrow exists
@@ -1218,8 +1108,8 @@ we automatically sum over all four spacetime indices
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\mu = 0, 1, 2, 3</annotation></semantics></math>
 (with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>0</mn></msup><mo>=</mo><mi>c</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">x^0 = ct</annotation></semantics></math>).</p>
-<h3 id="the-metric-tensor-g_munu">The Metric Tensor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math></h3>
+<h4 id="the-metric-tensor-g_munu">The Metric Tensor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math></h4>
 <p>In Special Relativity, all inertial observers agree on the flat
 spacetime interval (using the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mo>,</mo><mi>+</mi><mo>,</mo><mi>+</mi><mo>,</mo><mi>+</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-,+,+,+)</annotation></semantics></math>
@@ -1258,8 +1148,8 @@ and
 3. <strong>Encodes gravity:</strong> Physically, the 10 components of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>
 play the role of the gravitational potential.</p>
-<h3 id="covariant-derivatives-and-christoffel-symbols">Covariant
-Derivatives and Christoffel Symbols</h3>
+<h4 id="covariant-derivatives-and-christoffel-symbols">Covariant
+Derivatives and Christoffel Symbols</h4>
 <p>Even on a flat plane, ordinary partial derivatives run into trouble
 in curved coordinates. Consider a constant vector field pointing purely
 “East” everywhere. In polar coordinates
@@ -1295,7 +1185,7 @@ Physically,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">Γ</mi><mrow><mi>ν</mi><mi>λ</mi></mrow><mi>μ</mi></msubsup><annotation encoding="application/x-tex">\Gamma^\mu_{\nu\lambda}</annotation></semantics></math>
 represents the frame-dependent gravitational/inertial force
 strength.</p>
-<h3 id="geodesics-1">Geodesics</h3>
+<h4 id="geodesics-1">Geodesics</h4>
 <p>In flat spacetime, a free particle moves in a straight line at
 constant velocity:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><msup><mi>x</mi><mi>μ</mi></msup></mrow><mrow><mi>d</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac{d^2 x^\mu}{d\tau^2} = 0</annotation></semantics></math>.
@@ -1313,8 +1203,8 @@ Look closely at what this says: the term
 looks just like an acceleration caused by a gravitational force. Yet
 there is no “force” pulling the particle; it is simply coasting along
 the natural straight lines of curved spacetime.</p>
-<h3 id="the-riemann-christoffel-tensor">The Riemann-Christoffel
-Tensor</h3>
+<h4 id="the-riemann-christoffel-tensor">The Riemann-Christoffel
+Tensor</h4>
 <p>How do you tell the difference between <em>real</em> spacetime
 curvature (gravity from a planet) and <em>fake</em> curvature caused by
 bad coordinates (like polar coordinates or an accelerating rocket)?</p>
@@ -1354,8 +1244,8 @@ particles shrinks or expands. * <strong>The Ricci scalar (rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msup><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msup><msub><mi>R</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R = g^{\mu\nu} R_{\mu\nu}</annotation></semantics></math>,
 a single number capturing the overall average curvature at a point.</p>
 <hr />
-<h2 id="derivation-of-the-gravitational-field-equations-1">3. Derivation
-of the Gravitational Field Equations</h2>
+<h3 id="derivation-of-the-gravitational-field-equations-1">3. Derivation
+of the Gravitational Field Equations</h3>
 <p>Now we need the law that tells us <em>how</em> matter creates
 curvature. In Newtonian gravity, the gravitational potential
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
@@ -1366,8 +1256,8 @@ through Poisson’s equation:
 Our goal is to find the generally covariant, relativistic version of
 this equation:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">Curvature tensor built from </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">constant</mtext><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Matter-energy tensor</mtext><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">(\text{Curvature tensor built from } g_{\mu\nu}) = (\text{constant}) \times (\text{Matter-energy tensor}).</annotation></semantics></math></p>
-<h3 id="step-1-the-right-hand-side-the-source-of-gravity">Step 1: The
-Right-Hand Side (The Source of Gravity)</h3>
+<h4 id="step-1-the-right-hand-side-the-source-of-gravity">Step 1: The
+Right-Hand Side (The Source of Gravity)</h4>
 <p>In Special Relativity, mass is just one form of energy
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E = mc^2</annotation></semantics></math>),
 and energy density changes depending on how fast an observer moves (due
@@ -1395,8 +1285,8 @@ as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>μ</mi></msub><msup><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\partial_\mu T^{\mu\nu} = 0</annotation></semantics></math>.
 By general covariance, its curved-spacetime version is:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>μ</mi></msub><msup><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msup><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla_\mu T^{\mu\nu} = 0.</annotation></semantics></math></p>
-<h3 id="step-2-the-left-hand-side-the-geometry">Step 2: The Left-Hand
-Side (The Geometry)</h3>
+<h4 id="step-2-the-left-hand-side-the-geometry">Step 2: The Left-Hand
+Side (The Geometry)</h4>
 <p>Since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mu\nu}</annotation></semantics></math>
 is a symmetric rank-2 tensor with zero covariant divergence, the
@@ -1470,13 +1360,13 @@ itself carries energy, the field equations are
 <em>nonlinear</em>—curvature interacts with itself, making exact
 solutions rare and rich.</p>
 <hr />
-<h2 id="coupling-gravity-to-matter-and-electromagnetism">4. Coupling
-Gravity to Matter and Electromagnetism</h2>
+<h3 id="coupling-gravity-to-matter-and-electromagnetism">4. Coupling
+Gravity to Matter and Electromagnetism</h3>
 <p>Once we know how spacetime curves, how do ordinary physics laws—like
 fluid dynamics or Maxwell’s equations—behave inside a curved
 spacetime?</p>
-<h3 id="the-minimal-coupling-principle">The Minimal Coupling
-Principle</h3>
+<h4 id="the-minimal-coupling-principle">The Minimal Coupling
+Principle</h4>
 <p>The Equivalence Principle gives us a remarkably simple recipe. At any
 point in curved spacetime, a freely falling observer sees flat Minkowski
 spacetime where Special Relativity holds. Therefore, to translate any
@@ -1493,7 +1383,7 @@ with the curved metric
 with covariant derivatives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>∇</mi><mi>μ</mi></msub><annotation encoding="application/x-tex">\nabla_\mu</annotation></semantics></math>.</li>
 </ol>
-<h3 id="coupling-to-matter-fluids">Coupling to Matter (Fluids)</h3>
+<h4 id="coupling-to-matter-fluids">Coupling to Matter (Fluids)</h4>
 <p>For a continuous distribution of matter—such as the gas inside a star
 or galaxies smeared across the cosmos—we model it as a <strong>perfect
 fluid</strong> with mass-energy density
@@ -1517,8 +1407,8 @@ Notice also a purely relativistic feature: <strong>pressure itself acts
 as a source of gravity</strong> (contributing to the right-hand side of
 Einstein’s equations), which plays a critical role in the collapse of
 massive stars into black holes.</p>
-<h3 id="coupling-to-electromagnetism-maxwells-equations">Coupling to
-Electromagnetism (Maxwell’s Equations)</h3>
+<h4 id="coupling-to-electromagnetism-maxwells-equations">Coupling to
+Electromagnetism (Maxwell’s Equations)</h4>
 <p>In Special Relativity, the electric field
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑬</mi><annotation encoding="application/x-tex">\mathbf{E}</annotation></semantics></math>
 and magnetic field
@@ -1594,15 +1484,15 @@ which means total conservation
 automatically yields the curved-spacetime <strong>Lorentz force
 law</strong> acting on charged particles.</p>
 <hr />
-<h2
+<h3
 id="newtons-theory-as-a-first-approximation-and-the-three-classic-tests">5.
 Newton’s Theory as a First Approximation and the Three Classic
-Tests</h2>
+Tests</h3>
 <p>Any valid theory of gravity must reproduce Newton’s remarkably
 successful equations in everyday conditions, while making distinct,
 testable predictions where gravity is stronger or speeds approach
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.</p>
-<h3 id="recovering-newtons-theory">Recovering Newton’s Theory</h3>
+<h4 id="recovering-newtons-theory">Recovering Newton’s Theory</h4>
 <p>Newtonian gravity emerges from General Relativity under three
 assumptions: 1. <strong>Weak gravity:</strong> The metric is nearly
 flat,
@@ -1658,8 +1548,8 @@ against Poisson’s equation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi mathvariant="normal">Φ</mi><mo>=</mo><mn>4</mn><mi>π</mi><mi>G</mi><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\nabla^2 \Phi = 4\pi G \rho</annotation></semantics></math>
 locks in Einstein’s proportionality constant:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>π</mi><mi>G</mi></mrow><msup><mi>c</mi><mn>4</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\kappa = \frac{8\pi G}{c^4}.</annotation></semantics></math></p>
-<h3 id="the-schwarzschild-metric-and-the-three-classic-tests">The
-Schwarzschild Metric and the Three Classic Tests</h3>
+<h4 id="the-schwarzschild-metric-and-the-three-classic-tests">The
+Schwarzschild Metric and the Three Classic Tests</h4>
 <p>To go <em>beyond</em> Newton and test GR in the Solar System, we use
 Karl Schwarzschild’s exact 1916 solution to the vacuum field equations
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R_{\mu\nu} = 0</annotation></semantics></math>)
@@ -1728,7 +1618,7 @@ radar &amp; binary pulsars</td>
 </tr>
 </tbody>
 </table>
-<h4 id="gravitational-redshift-1">1. Gravitational Redshift</h4>
+<h5 id="gravitational-redshift-1">1. Gravitational Redshift</h5>
 <p>For a stationary clock at radius
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>r</mi><mo>=</mo><mi>d</mi><mi>θ</mi><mo>=</mo><mi>d</mi><mi>ϕ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">dr = d\theta = d\phi = 0</annotation></semantics></math>),
@@ -1758,7 +1648,7 @@ from special-relativistic speed); without correcting for GR, GPS
 navigation would drift by over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">km</mtext></mrow><annotation encoding="application/x-tex">10\,\text{km}</annotation></semantics></math>
 every single day.</p>
-<h4 id="bending-of-light">2. Bending of Light</h4><figure id="solar-deflection-figure" style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand solar deflection</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
+<h5 id="bending-of-light">2. Bending of Light</h5><figure id="solar-deflection-figure" style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand solar deflection</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
 <p>Photons follow null geodesics
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">ds^2 = 0</annotation></semantics></math>)
 in the Schwarzschild spacetime. If you calculated light bending using
@@ -1792,8 +1682,8 @@ Arthur Eddington’s famous 1919 solar eclipse expedition confirmed
 Einstein’s doubled prediction, making GR headline news worldwide. Today,
 this exact effect—<strong>gravitational lensing</strong>—is a standard
 astronomical tool used to map dark matter and distant galaxies.</p>
-<h4 id="anomalous-precession-of-mercurys-perihelion-1">3. Anomalous
-Precession of Mercury’s Perihelion</h4>
+<h5 id="anomalous-precession-of-mercurys-perihelion-1">3. Anomalous
+Precession of Mercury’s Perihelion</h5>
 <p>In Newtonian mechanics, solving for a planet’s radial motion around
 the Sun reduces to a 1D energy equation with an effective potential:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mtext mathvariant="normal">eff, Newton</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mi>r</mi></mfrac><mo>+</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">V_{\text{eff, Newton}}(r) = -\frac{GM}{r} + \frac{h^2}{2r^2},</annotation></semantics></math>
@@ -1828,11 +1718,11 @@ residual in Mercury’s orbit after accounting for the gravitational tugs
 of all other planets. Einstein’s theory explained the discrepancy
 immediately with zero adjustable parameters.</p>
 <hr />
-<h1 id="part-iii-high-school-level">Part III: High School Level</h1>
-<h2
+<h2 id="part-iii-high-school-level">Part III: High School Level</h2>
+<h3
 id="why-we-needed-a-bigger-theory-of-relativity-and-general-covariance">1.
 Why We Needed a Bigger Theory of Relativity (and General
-Covariance)</h2>
+Covariance)</h3>
 <p>In 1905, Albert Einstein published <strong>Special
 Relativity</strong>, which showed that space and time are woven together
 into a single four-dimensional fabric called <strong>spacetime</strong>,
@@ -1853,8 +1743,8 @@ takes sunlight to reach us. * <strong>Accelerating motion was left
 out:</strong> Special Relativity worked smoothly on a train gliding at a
 constant speed, yet it couldn’t handle a train slamming on the brakes, a
 spinning merry-go-round, or the pull of a planet.</p>
-<h3 id="einsteins-happiest-thought-the-equivalence-principle">Einstein’s
-“Happiest Thought”: The Equivalence Principle</h3>
+<h4 id="einsteins-happiest-thought-the-equivalence-principle">Einstein’s
+“Happiest Thought”: The Equivalence Principle</h4>
 <p>The key to unlocking gravity had been sitting right under physicists’
 noses since Galileo dropped objects in the 1600s: in a vacuum, a heavy
 brick and a light pencil fall at the exact same rate. Why? If the brick
@@ -1880,8 +1770,8 @@ everything around you float weightlessly—just as if you were drifting in
 gravity-free deep space. This is the <strong>Equivalence
 Principle</strong>: in a small enough region, <strong>gravity and
 acceleration are completely indistinguishable</strong>.</p>
-<h3 id="why-gravity-must-bend-space-and-time">Why Gravity Must Bend
-Space and Time</h3>
+<h4 id="why-gravity-must-bend-space-and-time">Why Gravity Must Bend
+Space and Time</h4>
 <p>Once you know that acceleration mimics gravity, something wild
 happens when you apply Special Relativity to a <strong>giant spinning
 merry-go-round</strong>: * Standing near the spinning outer rim, you
@@ -1900,8 +1790,8 @@ becomes <strong>greater than
 distorts both rulers and clocks, Einstein reached a revolutionary
 conclusion: <strong>gravity isn’t an invisible pulling force—it is the
 warping of space and time itself</strong>.</p>
-<h3 id="general-covariance-no-favorite-grid">General Covariance (No
-Favorite Grid)</h3>
+<h4 id="general-covariance-no-favorite-grid">General Covariance (No
+Favorite Grid)</h4>
 <p>On a flat sheet of graph paper, a standard rectangular
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
 grid works everywhere. Try wrapping that flat graph paper onto a
@@ -1917,14 +1807,14 @@ events meeting at the same place and time—like a baseball hitting a mitt
 or the hands of a clock lining up with a dial mark—and those meetings
 happen regardless of the grid you draw over them.</p>
 <hr />
-<h2 id="a-friendly-guide-to-tensor-calculus">2. A Friendly Guide to
-Tensor Calculus</h2>
+<h3 id="a-friendly-guide-to-tensor-calculus">2. A Friendly Guide to
+Tensor Calculus</h3>
 <p>To write physics laws that stay true on <em>any</em> curvy grid,
 Einstein borrowed a branch of math called <strong>tensor
 calculus</strong>, built earlier by mathematicians like Gauss, Riemann,
 Ricci, and Levi-Civita. You don’t need advanced calculus to understand
 what its main tools actually do.</p>
-<h3 id="what-is-a-tensor">What Is a Tensor?</h3>
+<h4 id="what-is-a-tensor">What Is a Tensor?</h4>
 <p>Imagine drawing an arrow on a whiteboard to show which way the wind
 is blowing. If you tilt your head or rotate the whiteboard, the arrow’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
@@ -1941,11 +1831,11 @@ directions at once).</p>
 <p>The golden rule of tensors is simple: if a tensor equation balances
 to zero in one coordinate grid, it automatically balances to zero in
 <em>every</em> coordinate grid.</p>
-<h3
+<h4
 id="the-metric-tensor-g_munu-the-rulebook-for-distances-and-time">The
 Metric Tensor
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>):
-The Rulebook for Distances and Time</h3>
+The Rulebook for Distances and Time</h4>
 <p>In high school geometry, you find the distance between two points on
 a flat grid using the Pythagorean theorem:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>=</mo><mi mathvariant="normal">Δ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi mathvariant="normal">Δ</mi><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mi mathvariant="normal">Δ</mi><msup><mi>z</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">d^2 = \Delta x^2 + \Delta y^2 + \Delta z^2.</annotation></semantics></math>
@@ -1967,8 +1857,8 @@ stopwatch</strong>, telling you true distances and clock ticks. 2. It
 <strong>is the gravitational field</strong>—wherever the numbers in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>
 vary across space and time, you feel gravity.</p>
-<h3 id="geodesics-the-straightest-possible-paths">Geodesics: The
-“Straightest Possible” Paths</h3>
+<h4 id="geodesics-the-straightest-possible-paths">Geodesics: The
+“Straightest Possible” Paths</h4>
 <p>If you look at a flight path from Toronto to Tokyo on a flat
 classroom map, the plane seems to fly in a giant curve up toward the
 Arctic. Why? Because Earth is a sphere! On an actual globe, that path is
@@ -1980,8 +1870,8 @@ orbit by an invisible gravitational string yanking it toward the Sun.
 Instead, the Sun’s mass curves spacetime around it, and Earth is simply
 coasting along a <strong>geodesic</strong>—trying to move straight ahead
 through curved spacetime.</p>
-<h3 id="the-riemann-christoffel-tensor-the-curvature-detector">The
-Riemann-Christoffel Tensor: The Curvature Detector</h3>
+<h4 id="the-riemann-christoffel-tensor-the-curvature-detector">The
+Riemann-Christoffel Tensor: The Curvature Detector</h4>
 <p>Wait: if an accelerating rocket <em>feels</em> like gravity, how can
 we tell the difference between “fake” gravity (just using an
 accelerating frame in flat space) and <em>real</em> gravity (the curved
@@ -2006,16 +1896,16 @@ forces</strong>—the reason two apples dropped side-by-side toward
 Earth’s center drift slightly closer together as they fall, and why the
 Moon stretches Earth’s oceans into tides.</p>
 <hr />
-<h2 id="building-einsteins-gravitational-field-equations">3. Building
-Einstein’s Gravitational Field Equations</h2>
+<h3 id="building-einsteins-gravitational-field-equations">3. Building
+Einstein’s Gravitational Field Equations</h3>
 <p>Once Einstein knew <em>how</em> objects move in curved spacetime
 (along geodesics), he needed the other half of the puzzle: <strong>how
 much does a given amount of matter curve spacetime?</strong></p>
 <p>In Newton’s physics, gravity’s source is simply mass. Einstein wanted
 a tensor equation with the same basic blueprint:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Curvature of Spacetime</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Constant</mtext><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Matter and Energy</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Curvature of Spacetime} = (\text{Constant}) \times (\text{Matter and Energy})</annotation></semantics></math></p>
-<h3 id="the-right-side-what-creates-gravity">The Right Side: What
-Creates Gravity?</h3>
+<h4 id="the-right-side-what-creates-gravity">The Right Side: What
+Creates Gravity?</h4>
 <p>Back in 1905, Einstein discovered
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E = mc^2</annotation></semantics></math>,
 proving that mass is just a super-concentrated form of energy. That
@@ -2026,8 +1916,8 @@ these into one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
 table called the <strong>stress-energy tensor</strong>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mu\nu}</annotation></semantics></math>.</p>
-<h3 id="the-left-side-measuring-the-bend">The Left Side: Measuring the
-Bend</h3>
+<h4 id="the-left-side-measuring-the-bend">The Left Side: Measuring the
+Bend</h4>
 <p>At first, you might try putting the whole Riemann curvature tensor on
 the left side. That doesn’t work, though: if you set the entire Riemann
 tensor to zero in empty space outside the Sun, spacetime would have to
@@ -2041,7 +1931,7 @@ and tweaked it slightly so that energy and momentum are
 That special curvature package is called the <strong>Einstein
 tensor</strong>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">G_{\mu\nu}</annotation></semantics></math>).</p>
-<h3 id="the-finished-masterpiece">The Finished Masterpiece</h3>
+<h4 id="the-finished-masterpiece">The Finished Masterpiece</h4>
 <p>Putting both sides together gives the <strong>Einstein Field
 Equations</strong>:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>+</mo><mi mathvariant="normal">Λ</mi><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>π</mi><mi>G</mi></mrow><msup><mi>c</mi><mn>4</mn></msup></mfrac><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub></mrow><annotation encoding="application/x-tex">G_{\mu\nu} + \Lambda g_{\mu\nu} = \frac{8\pi G}{c^4} T_{\mu\nu}</annotation></semantics></math></p>
@@ -2066,12 +1956,12 @@ famously summed up Einstein’s entire theory in twelve words:
 <em>“Spacetime tells matter how to move; matter tells spacetime how to
 curve.”</em></p>
 <hr />
-<h2 id="how-gravity-connects-to-matter-and-electromagnetism">4. How
-Gravity Connects to Matter and Electromagnetism</h2>
+<h3 id="how-gravity-connects-to-matter-and-electromagnetism">4. How
+Gravity Connects to Matter and Electromagnetism</h3>
 <p>Curved spacetime isn’t empty—it’s filled with gases, stars, electric
 charges, magnets, and beams of light. How do those other laws of physics
 react to gravity?</p>
-<h3 id="the-simple-upgrade-rule">The Simple Upgrade Rule</h3>
+<h4 id="the-simple-upgrade-rule">The Simple Upgrade Rule</h4>
 <p>Because a tiny freely falling elevator acts just like flat Special
 Relativity, Einstein had a straightforward recipe to bring any other
 physics law into General Relativity: 1. Swap out the flat spacetime
@@ -2079,7 +1969,7 @@ ruler for the curved metric tensor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><annotation encoding="application/x-tex">g_{\mu\nu}</annotation></semantics></math>.
 2. Upgrade ordinary rates of change (derivatives) so they keep track of
 the curving coordinate grid.</p>
-<h3 id="gravity-and-everyday-matter">Gravity and Everyday Matter</h3>
+<h4 id="gravity-and-everyday-matter">Gravity and Everyday Matter</h4>
 <p>When you apply this rule to ordinary matter—like swirling clouds of
 gas or dust in space—the conservation of energy built into Einstein’s
 equations automatically forces free-floating dust to follow curved
@@ -2088,8 +1978,8 @@ super-dense stars, the outward <strong>pressure</strong> pushing to hold
 the star up also counts as energy, which adds even <em>more</em>
 gravity! For massive dying stars, that extra pressure-gravity can
 actually tip the scales and help trigger collapse into a black hole.</p>
-<h3 id="gravity-and-electromagnetism-maxwells-equations">Gravity and
-Electromagnetism (Maxwell’s Equations)</h3>
+<h4 id="gravity-and-electromagnetism-maxwells-equations">Gravity and
+Electromagnetism (Maxwell’s Equations)</h4>
 <p>In the 1860s, James Clerk Maxwell united electricity, magnetism, and
 light into four famous equations. Relativity showed that electric and
 magnetic fields are really two halves of one unified 6-component tensor
@@ -2112,13 +2002,13 @@ That means a beam of light doesn’t just bend around a star—in theory, a
 super-intense flash of light creates its own tiny gravitational
 pull!</p>
 <hr />
-<h2 id="matching-newtonand-beating-him-in-three-classic-tests">5.
-Matching Newton—and Beating Him in Three Classic Tests</h2>
+<h3 id="matching-newtonand-beating-him-in-three-classic-tests">5.
+Matching Newton—and Beating Him in Three Classic Tests</h3>
 <p>Newton’s law of gravity was accurate enough to discover Neptune and
 land astronauts on the Moon. Any new theory of gravity <em>had</em> to
 reproduce Newton’s formula in everyday life, while proving itself better
 in extreme situations.</p>
-<h3 id="how-newtons-gravity-pops-out">How Newton’s Gravity Pops Out</h3>
+<h4 id="how-newtons-gravity-pops-out">How Newton’s Gravity Pops Out</h4>
 <p>Take Einstein’s equations and apply three everyday conditions:
 <strong>weak gravity</strong> (nowhere near a black hole), a
 <strong>steady field</strong> (not rapidly changing), and <strong>slow
@@ -2136,8 +2026,8 @@ branch, it is speeding forward through time. Because time ticks a tiny
 fraction slower closer to Earth’s center than higher up, the apple’s
 straightest path through 4D spacetime curves downward toward the
 slower-time region.</p>
-<h3 id="the-three-classic-tests-of-general-relativity">The Three Classic
-Tests of General Relativity</h3>
+<h4 id="the-three-classic-tests-of-general-relativity">The Three Classic
+Tests of General Relativity</h4>
 <p>Where gravity is stronger or things move at light speed, Einstein’s
 theory makes bold predictions that Newton’s theory completely misses.
 Three classic experiments put General Relativity to the test:</p>
@@ -2192,8 +2082,8 @@ astronomy</td>
 </tr>
 </tbody>
 </table>
-<h4 id="gravitational-redshift-gravity-slows-time">1. Gravitational
-Redshift (Gravity Slows Time)</h4>
+<h5 id="gravitational-redshift-gravity-slows-time">1. Gravitational
+Redshift (Gravity Slows Time)</h5>
 <p>Because clocks tick slower in stronger gravity, a light wave sent
 upward from the surface of a star or planet gets stretched out as it
 climbs to where time runs faster. Stretching a light wave lowers its
@@ -2208,7 +2098,7 @@ your phone: GPS satellites orbit high above Earth where gravity is
 weaker, so their clocks tick faster than clocks on the ground. Without
 General Relativity’s clock corrections, GPS locations would drift off by
 more than 10 kilometers (6 miles) every single day.</p>
-<h4 id="bending-of-light-1">2. Bending of Light</h4><figure style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand light-bending experiment</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
+<h5 id="bending-of-light-1">2. Bending of Light</h5><figure style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand light-bending experiment</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>
 <p>Even though light has no rest mass, it travels along geodesics
 through curved spacetime. Because light zooms across <em>space</em> at
 the maximum speed
@@ -2228,8 +2118,8 @@ world-famous overnight. Today, astronomers use this same effect—called
 <strong>gravitational lensing</strong>—to let giant galaxies act as
 natural telescopes, magnifying even more distant galaxies behind
 them.</p>
-<h4 id="mercurys-wobbling-orbit-perihelion-precession">3. Mercury’s
-Wobbling Orbit (Perihelion Precession)</h4>
+<h5 id="mercurys-wobbling-orbit-perihelion-precession">3. Mercury’s
+Wobbling Orbit (Perihelion Precession)</h5>
 <p>In Newton’s gravity, a single planet orbiting the Sun should trace
 the exact same closed oval (ellipse) forever. Since the 1850s, however,
 astronomers knew that Mercury’s closest point to the Sun (its
@@ -2245,5 +2135,6 @@ closest approach. When Einstein plugged Mercury’s numbers into his
 brand-new equations in November 1915, out popped <strong>43 arcseconds
 per century</strong>—solving the mystery on the first try with no fudge
 factors needed.</p>
+</main>
 </body>
 </html>
