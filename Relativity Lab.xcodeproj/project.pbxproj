@@ -16,10 +16,12 @@
 		22DF47FDD653611F07FF6736 /* Embankment.png in Resources */ = {isa = PBXBuildFile; fileRef = 343604BA554B8E97D7279FD9 /* Embankment.png */; };
 		2435D33DAC40170E67F83EB4 /* Eclipse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */; };
 		25E3A02C5FD8614F742854F2 /* MercurySun.png in Resources */ = {isa = PBXBuildFile; fileRef = 3370F4448A2BA2330B71EAE4 /* MercurySun.png */; };
+		2D668B157569D6F03FB737FF /* CosmicBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */; };
 		2EDD26E93C98B1AAAE7749DB /* PhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */; };
 		3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D61767E6F74DE9BF333AA0D /* Instrument.swift */; };
 		315F83C7F2B65FB670CFD9B9 /* GlassSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F515036ED48BB4890EA068 /* GlassSelection.swift */; };
 		35557CB710AA079DE8ECCF43 /* Eclipse.png in Resources */ = {isa = PBXBuildFile; fileRef = 32E80AA56491C083C6497180 /* Eclipse.png */; };
+		360E880517679A3670F81C61 /* CosmicBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */; };
 		380813C71C6397CFD87FF98C /* Cabin.png in Resources */ = {isa = PBXBuildFile; fileRef = 0A1B66476A899F8332FBC826 /* Cabin.png */; };
 		384BE59ADB306BED7BA1D102 /* TrainCarriage.png in Resources */ = {isa = PBXBuildFile; fileRef = FBFB84224900739ED7C58376 /* TrainCarriage.png */; };
 		3C26685277C1137BED9D384F /* Explanation.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 3494ED7410359BA72798CA96 /* Explanation.pdf */; };
@@ -65,10 +67,12 @@
 		CDE6CDDCFFEA09CE82991919 /* ExperimentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1AC0D6A2BD82639D1609C84 /* ExperimentGallery.swift */; };
 		D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */; };
 		DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
+		DD272C1F8AA1D0DC17FC6027 /* MathEquationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */; };
 		E372E0EC644CC0A7691EEAD0 /* Explanation.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 3494ED7410359BA72798CA96 /* Explanation.pdf */; };
 		E8CA94D764D929B5592E43EB /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
 		EA83EF204777B405E07BBF85 /* Explanation.html in Resources */ = {isa = PBXBuildFile; fileRef = 38102A49802D24B6893152F9 /* Explanation.html */; };
 		EB8040C128978505BF2B70FC /* Eclipse.png in Resources */ = {isa = PBXBuildFile; fileRef = 32E80AA56491C083C6497180 /* Eclipse.png */; };
+		EDDB35A5AF3AC641015CE4D9 /* MathEquationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */; };
 		EF97F0F3F16D11CC7297430E /* RedshiftNeutronStar.png in Resources */ = {isa = PBXBuildFile; fileRef = 277B47B2D1DC9F114484ED63 /* RedshiftNeutronStar.png */; };
 		F0781E6A01639EAA609C283A /* MercuryPlanet.png in Resources */ = {isa = PBXBuildFile; fileRef = 8493933208A8B7EBEBFEE8C6 /* MercuryPlanet.png */; };
 		F1B6665390A7930410AC8CF0 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3608043E458C945995067898 /* Platform.swift */; };
@@ -182,7 +186,9 @@
 		3DBA499D0A5B041AEE021901 /* LabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabApp.swift; sourceTree = "<group>"; };
 		3FA103C6F9CDA4B7E9F55DA5 /* Relativity Lab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Relativity Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4117264D0375D63E53CA4C1C /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
+		4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CosmicBackdrop.swift; sourceTree = "<group>"; };
 		4475FA53581631C5082DD49B /* ExplanationReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplanationReader.swift; sourceTree = "<group>"; };
+		56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathEquationView.swift; sourceTree = "<group>"; };
 		5A602F64F4015468463EACE5 /* RedshiftEarth.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = RedshiftEarth.png; sourceTree = "<group>"; };
 		5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RelativityPhysics.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveCabin.swift; sourceTree = "<group>"; };
@@ -301,6 +307,7 @@
 				EF09667BCDFA34D0495EEDED /* Atlas.swift */,
 				0A1B66476A899F8332FBC826 /* Cabin.png */,
 				4117264D0375D63E53CA4C1C /* Content.swift */,
+				4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */,
 				32E80AA56491C083C6497180 /* Eclipse.png */,
 				D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */,
 				343604BA554B8E97D7279FD9 /* Embankment.png */,
@@ -316,6 +323,7 @@
 				F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */,
 				0D61767E6F74DE9BF333AA0D /* Instrument.swift */,
 				3DBA499D0A5B041AEE021901 /* LabApp.swift */,
+				56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */,
 				8493933208A8B7EBEBFEE8C6 /* MercuryPlanet.png */,
 				DD926B3A99805D3271EAE0D6 /* MercuryStarfield.png */,
 				3370F4448A2BA2330B71EAE4 /* MercurySun.png */,
@@ -588,6 +596,7 @@
 			files = (
 				C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */,
 				DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */,
+				2D668B157569D6F03FB737FF /* CosmicBackdrop.swift in Sources */,
 				D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */,
 				CDE6CDDCFFEA09CE82991919 /* ExperimentGallery.swift in Sources */,
 				18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */,
@@ -599,6 +608,7 @@
 				AC74041DA59A5900A2F7DBA6 /* ImmersiveTrain.swift in Sources */,
 				3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */,
 				C1000F0B814507EBDC55641C /* LabApp.swift in Sources */,
+				EDDB35A5AF3AC641015CE4D9 /* MathEquationView.swift in Sources */,
 				BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */,
 				F1B6665390A7930410AC8CF0 /* Platform.swift in Sources */,
 				99F296BDBD36EB343856F9ED /* Studio.swift in Sources */,
@@ -611,6 +621,7 @@
 			files = (
 				F31EEA83BE4AF713BA7AC074 /* Atlas.swift in Sources */,
 				0C4BD3C3DF094B6EDD4F1244 /* Content.swift in Sources */,
+				360E880517679A3670F81C61 /* CosmicBackdrop.swift in Sources */,
 				2435D33DAC40170E67F83EB4 /* Eclipse.swift in Sources */,
 				B4E23800D1AC4175C38F8F8E /* ExperimentGallery.swift in Sources */,
 				ADCBB7E3D26A395097EAAFED /* ExplanationReader.swift in Sources */,
@@ -622,6 +633,7 @@
 				0B3D8F5C10EC5C7E5F1DBC71 /* ImmersiveTrain.swift in Sources */,
 				079A01131E9582AADC630567 /* Instrument.swift in Sources */,
 				6823645480D7D74F9F3D90C2 /* LabApp.swift in Sources */,
+				DD272C1F8AA1D0DC17FC6027 /* MathEquationView.swift in Sources */,
 				0933C66268E017374B2D2228 /* Origins.swift in Sources */,
 				B90AEA427C3438CFBE97BF1F /* Platform.swift in Sources */,
 				F8C1DB19090C06908D0E356E /* Studio.swift in Sources */,

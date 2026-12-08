@@ -7,23 +7,19 @@ import SwiftUI
 
 enum Workspace: Hashable {
   case home, explanation, atlas, foundations, eclipse
+  case atlasTopic(AtlasTopic)
+  case origin(Origin)
   case immersive(Lab)
   case studio(Perspective)
-  case lab(Lab)
 }
 
-enum Mode: String, CaseIterable {
-  case guide = "Guided"
-  case sandbox = "Sandbox"
-  case reader = "Reader"
-}
 struct Settings: Codable, Equatable {
   var progress = 0.0, beta = 0.5, radius = 7000.0, height = 100.0
   var trainFrame = false, compact = false, reverse = false, overlay = true
   var prediction = "", reveal = false
 }
-let amber = Color(red: 1, green: 0.74, blue: 0.42)
-let aqua = Color(red: 0.40, green: 0.87, blue: 0.85)
+let amber = Color(red: 1.0, green: 0.52, blue: 0.52)
+let aqua = Color(red: 0.56, green: 0.78, blue: 1.0)
 func number(_ n: Double, _ digits: Int = 2) -> String {
   n.formatted(.number.precision(.fractionLength(digits)))
 }
@@ -78,6 +74,7 @@ struct LabWindow: View {
   @AppStorage("eclipseGeometry") private var geometry = false
   @AppStorage("readerImpact") private var readerImpact = 0.0
   @AppStorage("recentExperiment") private var recent = Lab.train.rawValue
+  @AppStorage("readingDarkMode") private var readingDarkMode = false
   @AppStorage("immersiveTrainSpeed") private var trainSpeed = 0.6
   @AppStorage("immersiveTrainTime") private var trainTime = -1.5
   @AppStorage("immersiveTrainFrame") private var movingFrame = false
@@ -104,25 +101,16 @@ struct LabWindow: View {
   @State private var immersiveFromReader = false
   @State private var gallery = false
   @State private var readerJump = 0
-  @State private var lab =
-    Lab(rawValue: UserDefaults.standard.string(forKey: "recentExperiment") ?? "") ?? .train
-  @State private var mode: Mode = .guide
-  @State private var states: [Lab: Settings] = {
-    let data = UserDefaults.standard.data(forKey: "labSettings") ?? Data()
-    let saved = (try? JSONDecoder().decode([String: Settings].self, from: data)) ?? [:]
-    return Dictionary(
-      uniqueKeysWithValues: Lab.allCases.map { ($0, saved[$0.rawValue] ?? Settings()) })
-  }()
+  @State private var explanationLevel: ExplanationLevel = .overview
+  @State private var explanationLevelTick = 0
   @State private var workspace: Workspace? = .home
   @State private var combined = false
   @State private var atlasTopic = AtlasTopic.equivalence
   @State private var topic = Origin.measurements
-  @State private var playing = false
+  @State private var studioPerspective: Perspective = .intuition
   #if os(iOS)
     @State private var selectedTab: AppTab = .experiments
     @State private var readingPane: ReadingPane = .explanation
-    @State private var studioPerspective: Perspective = .intuition
-    @State private var guidedLabPath: [Lab] = []
   #endif
   @Environment(\.accessibilityReduceMotion) var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
@@ -138,7 +126,7 @@ struct LabWindow: View {
     private var iosBody: some View {
       TabView(selection: $selectedTab) {
         Tab("Experiments", systemImage: "sparkles", value: AppTab.experiments) {
-          NavigationStack(path: $guidedLabPath) {
+          NavigationStack {
             ExperimentGallery(
               openEclipse: openEclipse,
               openExperiment: { openImmersive($0) },
@@ -146,16 +134,6 @@ struct LabWindow: View {
               showModuleShortcuts: false
             )
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: Lab.self) { selected in
-              guidedLabView(for: selected)
-                .navigationTitle(selected.rawValue)
-                .navigationBarTitleDisplayMode(.inline)
-                .onAppear {
-                  lab = selected
-                  recent = selected.rawValue
-                }
-                .onDisappear { playing = false }
-            }
           }
         }
 
@@ -168,7 +146,15 @@ struct LabWindow: View {
               .padding(.horizontal, 16)
               .padding(.vertical, 8)
               if readingPane == .explanation {
-                ExplanationReader(measurement: readerImpact, jump: readerJump) {
+                ScrollView(.horizontal) {
+                  explanationLevelSelector
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }.scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
+                ExplanationReader(
+                  measurement: readerImpact, jump: readerJump, level: $explanationLevel,
+                  levelTick: $explanationLevelTick, darkMode: readingDarkMode
+                ) {
                   impact = readerImpact > 0 ? readerImpact : 1
                   openImmersive(.eclipse, fromReader: true)
                 }
@@ -188,14 +174,15 @@ struct LabWindow: View {
             .navigationTitle("Read")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-              if readingPane == .explanation {
-                ToolbarItem(placement: .primaryAction) {
+              ToolbarItemGroup(placement: .primaryAction) {
+                if readingPane == .explanation {
                   Button {
                     readerJump += 1
                   } label: {
                     Label("Light-bending figure", systemImage: "sun.horizon")
                   }
                 }
+                darkModeToggleButton
               }
             }
           }
@@ -215,6 +202,9 @@ struct LabWindow: View {
             }
             .navigationTitle("Field Equation Studio")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+              ToolbarItem(placement: .primaryAction) { darkModeToggleButton }
+            }
           }
         }
 
@@ -223,10 +213,17 @@ struct LabWindow: View {
             AtlasView(topic: $atlasTopic)
               .navigationTitle("Explore concepts")
               .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                ToolbarItem(placement: .primaryAction) { darkModeToggleButton }
+              }
           }
         }
       }
       .tabViewStyle(.sidebarAdaptable)
+      .preferredColorScheme(
+        selectedTab == .experiments
+          ? .dark : (readingDarkMode ? .dark : .light)
+      )
       .fullScreenCover(
         item: $activeImmersive,
         onDismiss: { closeImmersive() }
@@ -252,22 +249,6 @@ struct LabWindow: View {
         .background(Color(red: 0.022, green: 0.032, blue: 0.047).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
       }
-      .onChange(of: scenePhase) { _, phase in if phase != .active { saveSettings() } }
-      .onChange(of: playing) { if !playing { saveSettings() } }
-      .task(id: states) {
-        guard !playing else { return }
-        try? await Task.sleep(for: .milliseconds(300))
-        guard !Task.isCancelled else { return }
-        saveSettings()
-      }
-      .onChange(of: mode) { playing = false }
-      .onChange(of: reduceMotion) { playing = false }
-      .playbackLoop(active: playing) { dt in
-        var current = states[lab, default: Settings()]
-        current.progress = min(1, current.progress + dt / 12)
-        states[lab] = current
-        if current.progress >= 1 { playing = false }
-      }
     }
 
     private func navigateIOS(to destination: Workspace) {
@@ -280,7 +261,14 @@ struct LabWindow: View {
       case .foundations:
         readingPane = .origins
         selectedTab = .read
+      case .origin(let selected):
+        topic = selected
+        readingPane = .origins
+        selectedTab = .read
       case .atlas:
+        selectedTab = .atlas
+      case .atlasTopic(let selected):
+        atlasTopic = selected
         selectedTab = .atlas
       case .studio(let perspective):
         studioPerspective = perspective
@@ -289,80 +277,22 @@ struct LabWindow: View {
         openEclipse()
       case .immersive(let experiment):
         openImmersive(experiment)
-      case .lab(let selected):
-        lab = selected
-        guidedLabPath = [selected]
       }
     }
   #endif
 
-  @ViewBuilder private func guidedLabView(for selected: Lab) -> some View {
-    let state = Binding(
-      get: { states[selected, default: Settings()] },
-      set: { states[selected] = $0 }
-    )
-    ScrollView {
-      VStack(alignment: .leading, spacing: 16) {
-        GlassSelection("Workspace", selection: $mode, options: Mode.allCases) {
-          $0.rawValue
+  private var explanationLevelSelector: some View {
+    GlassSelection(
+      "Explanation level",
+      selection: Binding(
+        get: { explanationLevel },
+        set: {
+          explanationLevel = $0
+          explanationLevelTick += 1
         }
-        Text(mode == .reader ? selected.chapter : selected.rawValue).font(
-          .system(size: isTouchPlatform ? 26 : 32, weight: .medium))
-        if mode == .reader {
-          Text(selected.reading).font(.title3).lineSpacing(6)
-          Text(selected.equation).labEquation()
-          Text(selected.source).foregroundStyle(.secondary)
-          Button("Explore this experiment") { mode = .sandbox }
-        } else {
-          if mode == .guide {
-            Text(selected.question)
-            ViewThatFits(in: .horizontal) {
-              HStack {
-                ForEach(selected.choices, id: \.self) { option in
-                  Button(option) { state.wrappedValue.prediction = option }.tint(
-                    state.wrappedValue.prediction == option ? labInk : nil
-                  ).buttonStyle(.borderedProminent)
-                }
-                Button(state.wrappedValue.reveal ? "Hide explanation" : "Explain") {
-                  state.wrappedValue.reveal.toggle()
-                }
-              }
-              VStack(alignment: .leading, spacing: 8) {
-                ForEach(selected.choices, id: \.self) { option in
-                  Button(option) { state.wrappedValue.prediction = option }.tint(
-                    state.wrappedValue.prediction == option ? labInk : nil
-                  ).buttonStyle(.borderedProminent)
-                }
-                Button(state.wrappedValue.reveal ? "Hide explanation" : "Explain") {
-                  state.wrappedValue.reveal.toggle()
-                }
-              }
-            }
-            if state.wrappedValue.reveal { Text(selected.explanation).labHighlight() }
-          }
-          Instrument(lab: selected, s: state)
-          HStack {
-            Button(playing ? "Pause" : "Play") {
-              if state.wrappedValue.progress >= 1 { state.wrappedValue.progress = 0 }
-              playing.toggle()
-            }.keyboardShortcut(.space, modifiers: []).disabled(reduceMotion)
-            Button("Step") {
-              playing = false
-              state.wrappedValue.progress = min(
-                1, state.wrappedValue.progress + (selected == .orbit ? 0.125 : 0.025))
-            }.keyboardShortcut(.rightArrow, modifiers: [])
-            Button("Replay") {
-              state.wrappedValue.progress = 0
-              playing = !reduceMotion
-            }
-            Slider(
-              value: state.progress, in: 0...1, onEditingChanged: { _ in playing = false }
-            )
-            .accessibilityLabel("Experiment progress")
-          }
-        }
-      }.padding(isTouchPlatform ? 16 : 28).frame(maxWidth: 1050, alignment: .leading).frame(maxWidth: .infinity)
-    }.background(labWindowBackground)
+      ),
+      options: ExplanationLevel.allCases
+    ) { $0.rawValue }
   }
 
   @ViewBuilder private func immersiveView(for current: ActiveImmersive) -> some View {
@@ -421,11 +351,7 @@ struct LabWindow: View {
           sidebarRow("Explanation", icon: "text.book.closed", workspace: .explanation)
           sidebarRow("Origins and Derivations", icon: "book.pages", workspace: .foundations)
           sidebarRow("Explore concepts", icon: "map", workspace: .atlas)
-        }
-        Section("Field Equation Studio") {
-          ForEach(Perspective.allCases, id: \.self) { item in
-            sidebarRow(item.rawValue, icon: item.icon, workspace: .studio(item))
-          }
+          sidebarRow("Field Equation Studio", icon: "function", workspace: .studio(studioPerspective))
         }
         Section("Immersive Experiments") {
           sidebarRow("Light bending", icon: "sun.horizon", workspace: .eclipse)
@@ -435,7 +361,7 @@ struct LabWindow: View {
         }
       }
       .listStyle(.sidebar)
-      .scrollContentBackground(immersiveVisible ? .hidden : .automatic)
+      .scrollContentBackground(fullBleedDarkChrome ? .hidden : .automatic)
       .navigationSplitViewColumnWidth(min: 225, ideal: 260, max: 320)
     } detail: {
       GeometryReader { viewport in
@@ -446,24 +372,31 @@ struct LabWindow: View {
                               openWorkspace: navigate)
           } else if workspace == .explanation {
             VStack(spacing: 0) {
-              ExplanationReader(measurement: readerImpact, jump: readerJump) {
+              ExplanationReader(
+                measurement: readerImpact, jump: readerJump, level: $explanationLevel,
+                levelTick: $explanationLevelTick, darkMode: readingDarkMode
+              ) {
                 impact = readerImpact > 0 ? readerImpact : 1
                 openImmersive(.eclipse, fromReader: true)
               }
             }
           } else if workspace == .atlas {
             AtlasView(topic: $atlasTopic)
-          } else if case .studio(let perspective) = workspace {
+          } else if case .studio = workspace {
             VStack(spacing: 0) {
               ScrollView(.horizontal) {
                 GlassSelection("Studio perspective", selection: Binding(
-                  get: { perspective }, set: { workspace = .studio($0) }
+                  get: { studioPerspective },
+                  set: {
+                    studioPerspective = $0
+                    workspace = .studio($0)
+                  }
                 ), options: Perspective.allCases) { $0.rawValue }
                 .padding(8)
               }.scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 660)
                 .defaultScrollAnchor(.center)
-              Studio(page: perspective)
+              Studio(page: studioPerspective)
             }
           } else if workspace == .foundations {
             OriginsReader(
@@ -477,7 +410,9 @@ struct LabWindow: View {
               openImmersive(destination, fromReader: true)
             }
           } else {
-            guidedLabView(for: lab)
+            ExperimentGallery(
+              openEclipse: openEclipse, openExperiment: { openImmersive($0) },
+              openWorkspace: navigate)
           }
         }
         .opacity(overlayVisible ? 0 : 1)
@@ -500,11 +435,15 @@ struct LabWindow: View {
       }
       .navigationTitle(immersiveTitle ?? "Relativity Lab")
     }
-    .toolbarBackground(immersiveVisible ? .hidden : .automatic, for: .windowToolbar)
+    .toolbarBackground(fullBleedDarkChrome ? .hidden : .automatic, for: .windowToolbar)
     .toolbar {
       ToolbarItem(placement: .principal) {
-        if !gallery, let activeImmersive {
-          immersiveModeSelector(for: activeImmersive)
+        if !gallery {
+          if let activeImmersive {
+            immersiveModeSelector(for: activeImmersive)
+          } else if workspace == .explanation {
+            explanationLevelSelector
+          }
         }
       }
       ToolbarItemGroup(placement: .primaryAction) {
@@ -517,6 +456,9 @@ struct LabWindow: View {
           } label: {
             Label("Light-bending figure", systemImage: "sun.horizon")
           }
+        }
+        if !fullBleedDarkChrome {
+          darkModeToggleButton
         }
         if immersiveVisible {
           Button(immersiveFromReader ? "Back to reading" : "All experiments", action: leaveImmersive)
@@ -531,40 +473,24 @@ struct LabWindow: View {
         }
       }
     }
+    .preferredColorScheme(fullBleedDarkChrome ? .dark : (readingDarkMode ? .dark : .light))
     .frame(minWidth: 890, minHeight: 620)
-    .onChange(of: workspace) { _, value in
-      guard value != nil else { return }
-      playing = false
-      if case .lab(let selected) = value {
-        lab = selected
-        recent = selected.rawValue
-      }
-    }
-    .onDisappear { saveSettings() }
-    .onChange(of: scenePhase) { _, phase in if phase != .active { saveSettings() } }
-    .onChange(of: playing) { if !playing { saveSettings() } }
-    .task(id: states) {
-      guard !playing else { return }
-      try? await Task.sleep(for: .milliseconds(300))
-      guard !Task.isCancelled else { return }
-      saveSettings()
-    }
-    .onChange(of: mode) { playing = false }.onChange(of: reduceMotion) { playing = false }
-    .playbackLoop(active: playing) { dt in
-      var current = states[lab, default: Settings()]
-      current.progress = min(1, current.progress + dt / 12)
-      states[lab] = current
-      if current.progress >= 1 { playing = false }
-    }
   }
   #endif
-  private func saveSettings() {
-    let values = Dictionary(uniqueKeysWithValues: states.map { ($0.key.rawValue, $0.value) })
-    if let data = try? JSONEncoder().encode(values) {
-      UserDefaults.standard.set(data, forKey: "labSettings")
-    }
-  }
   private var immersiveVisible: Bool { !gallery && activeImmersive != nil }
+  private var fullBleedDarkChrome: Bool { immersiveVisible || gallery || workspace == .home }
+
+  private var darkModeToggleButton: some View {
+    Button {
+      readingDarkMode.toggle()
+    } label: {
+      Label(
+        readingDarkMode ? "Light mode" : "Dark mode",
+        systemImage: readingDarkMode ? "sun.max" : "moon"
+      )
+    }
+    .platformHelp(readingDarkMode ? "Switch to light mode" : "Switch to dark mode")
+  }
 
   private var immersiveTitle: String? {
     guard !gallery, let activeImmersive else { return nil }
@@ -603,6 +529,21 @@ struct LabWindow: View {
       openEclipse()
     case .immersive(let experiment):
       openImmersive(experiment)
+    case .atlasTopic(let selected):
+      closeImmersive()
+      gallery = false
+      atlasTopic = selected
+      workspace = .atlas
+    case .origin(let selected):
+      closeImmersive()
+      gallery = false
+      topic = selected
+      workspace = .foundations
+    case .studio(let perspective):
+      closeImmersive()
+      gallery = false
+      studioPerspective = perspective
+      workspace = .studio(perspective)
     default:
       closeImmersive()
       gallery = false
@@ -677,13 +618,11 @@ struct LabWindow: View {
 
   private func openGallery() {
     closeImmersive()
-    playing = false
     gallery = true
   }
 
   private func openImmersive(_ target: ActiveImmersive, fromReader: Bool = false) {
     closeImmersive()
-    playing = false
     gallery = false
     immersiveFromReader = fromReader
     activeImmersive = target
