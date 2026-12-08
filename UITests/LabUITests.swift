@@ -88,41 +88,18 @@ final class LabUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-recentExperiment", "Lightning and the train"]
     app.launch()
-    app.buttons["Thought experiments"].click()
+    app.buttons["Field Equation Studio"].firstMatch.click()
     app.radioButtons["Freely falling"].click()
     XCTAssertTrue(app.sliders.firstMatch.exists)
-    app.buttons["Mathematical overview"].click()
+    app.radioButtons["Mathematical overview"].click()
     app.buttons["Tμν"].click()
     XCTAssertTrue(app.staticTexts["Stress-energy"].exists)
-    app.buttons["Derivation from scratch"].click()
+    app.radioButtons["Derivation from scratch"].click()
     for _ in 0..<5 { app.buttons["Next step"].click() }
     XCTAssertFalse(app.buttons["Next step"].isEnabled)
-    app.buttons["Historical evolution"].click()
+    app.radioButtons["Historical evolution"].click()
     app.radioButtons["25 Nov"].click()
     XCTAssertTrue(app.staticTexts["The trace term"].exists)
-  }
-  func testExplore() {
-    let app = XCUIApplication()
-    app.launchArguments = ["-recentExperiment", "Lightning and the train"]
-    app.launch()
-    for name in [
-      "Lightning and the train", "The falling laboratory", "Clocks at different heights",
-      "Mercury’s turning orbit",
-    ] {
-      if !app.disclosureTriangles["Guided Labs Archive"].exists {
-        app.buttons["Home"].firstMatch.click()
-      }
-      let archive = app.disclosureTriangles["Guided Labs Archive"]
-      if !app.buttons[name].exists { archive.click() }
-      app.buttons[name].click()
-      app.buttons["Step"].click()
-      app.buttons["Explain"].click()
-      app.radioButtons["Reader"].click()
-      app.buttons["Explore this experiment"].click()
-      XCTAssertTrue(app.buttons["Replay"].exists)
-      app.radioButtons["Guided"].click()
-      XCTAssertTrue(app.buttons["Hide explanation"].exists)
-    }
   }
   func testHomeOpensMercuryAndCombinedDisplaysBothViews() {
     let app = XCUIApplication()

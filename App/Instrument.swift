@@ -275,14 +275,19 @@ extension View {
   }
 
   func labEquation() -> some View {
-    font(.body.monospaced())
-      .foregroundStyle(aqua)
+    font(.system(.title3, design: .serif))
+      .foregroundStyle(labInk)
       .lineSpacing(4)
-      .padding(.horizontal, 14)
+      .padding(.horizontal, 16)
       .padding(.vertical, 12)
       .frame(maxWidth: .infinity, alignment: .leading)
       .textSelection(.enabled)
-      .labDiagramSurface()
+      .background(labInk.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+      .overlay {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+          .strokeBorder(labInk.opacity(0.18), lineWidth: 1)
+          .allowsHitTesting(false)
+      }
   }
 
   func labHighlight() -> some View {

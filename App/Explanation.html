@@ -8,63 +8,104 @@
   <style>
     :root {
       color-scheme: light dark;
-      --paper: #f8f9fb;
-      --ink: #18232c;
-      --link: #08646a;
-      --rule: #b7c4cc;
-      --panel: #eaf0f3;
+      --paper: #ffffff;
+      --ink: #161c24;
+      --muted: #5a6573;
+      --link: #146bdb;
+      --warm: #c7292e;
+      --rule: rgba(22, 28, 36, 0.12);
+      --panel: #f4f7fb;
       background: var(--paper);
       color: var(--ink);
-      font: 17px/1.66 -apple-system, BlinkMacSystemFont, sans-serif;
+      font: 17px/1.68 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #111920;
-        --ink: #e6edf1;
-        --link: #92dcdd;
-        --rule: #52646e;
-        --panel: #19262e;
+      :root:not([data-theme="light"]) {
+        --paper: #16181d;
+        --ink: #eef2f7;
+        --muted: #98a2b3;
+        --link: #8fc7ff;
+        --warm: #ff8585;
+        --rule: rgba(255, 255, 255, 0.12);
+        --panel: rgba(255, 255, 255, 0.055);
       }
     }
 
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #16181d;
+      --ink: #eef2f7;
+      --muted: #98a2b3;
+      --link: #8fc7ff;
+      --warm: #ff8585;
+      --rule: rgba(255, 255, 255, 0.12);
+      --panel: rgba(255, 255, 255, 0.055);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #161c24;
+      --muted: #5a6573;
+      --link: #146bdb;
+      --warm: #c7292e;
+      --rule: rgba(22, 28, 36, 0.12);
+      --panel: #f4f7fb;
+    }
+
     body {
-      max-width: 76ch;
+      max-width: 74ch;
       margin: auto;
-      padding: 2rem clamp(1rem, 4vw, 2.5rem) 5rem;
+      padding: 2.25rem clamp(1.25rem, 4vw, 2.75rem) 5.5rem;
       overflow-wrap: anywhere;
     }
 
     h1, h2, h3, h4, h5 {
-      font-family: inherit;
-      line-height: 1.25;
-      margin: 1.5em 0 .55em;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      margin: 1.65em 0 .6em;
     }
 
-    h1 { font-size: clamp(1.85rem, 4vw, 2.6rem); margin-top: 0; }
-    h2 { font-size: 1.7rem; }
-    h3 { font-size: 1.35rem; }
-    h4, h5 { font-size: 1.1rem; }
-    [id] { scroll-margin-top: 1.25rem; }
-    a { color: var(--link); text-underline-offset: .16em; }
+    h1 { font-size: clamp(2rem, 4.2vw, 2.75rem); font-weight: 650; margin-top: 0; }
+    h2 { font-size: 1.75rem; font-weight: 600; }
+    h3 { font-size: 1.35rem; font-weight: 600; }
+    h4, h5 { font-size: 1.1rem; font-weight: 600; }
+    [id] { scroll-margin-top: 1.5rem; }
+    a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
     a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-    nav { background: var(--panel); border-radius: .75rem; padding: 1rem 1.25rem; }
-    nav h2 { font: 600 1rem/1.4 -apple-system, sans-serif; margin: 0 0 .65rem; }
+    nav {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.5rem;
+    }
+    nav h2 { font: 600 1rem/1.4 -apple-system, sans-serif; margin: 0 0 .75rem; letter-spacing: 0; }
     nav p { margin-bottom: 0; }
     nav ul { list-style: none; padding-inline-start: 1rem; }
     nav > ul { padding: 0; margin: 0; }
     nav li { margin-block: .35rem; }
-    nav > ul > li { margin-block: .65rem; }
+    nav > ul > li { margin-block: .7rem; }
     nav > ul > li > a { font-weight: 600; }
     table, pre, .display-equation { display: block; max-width: 100%; overflow-x: auto; }
-    .display-equation { padding: .75rem 0; color: var(--link); }
+    .display-equation {
+      padding: .95rem 1.25rem;
+      margin: 1rem 0;
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      color: var(--link);
+    }
     table { border-collapse: collapse; font-size: .93rem; }
-    td, th { padding: .5rem; text-align: left; border: 1px solid var(--rule); }
+    td, th { padding: .55rem .7rem; text-align: left; border: 1px solid var(--rule); }
     th { background: var(--panel); }
-    hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
-    figure img { max-width: 100%; }
-    figcaption { margin-top: .5rem; font-size: .92rem; }
-    .ray-measurement { color: var(--link); }
+    hr { border: 0; border-top: 1px solid var(--rule); margin: 2.25rem 0; }
+    figure img { max-width: 100%; border-radius: 12px; }
+    figcaption { margin-top: .6rem; font-size: .92rem; color: var(--muted); }
+    .ray-measurement { color: var(--link); font-weight: 500; }
     @media (prefers-contrast: more) { nav { border: 1px solid currentColor; } }
     @media print {
       :root { color-scheme: light; --paper: white; --ink: black; }

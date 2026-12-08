@@ -31,17 +31,17 @@ let labInk: Color = {
     Color(
       nsColor: NSColor(name: nil) { appearance in
         if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-          return NSColor(red: 0.40, green: 0.87, blue: 0.85, alpha: 1)
+          return NSColor(red: 0.56, green: 0.78, blue: 1.0, alpha: 1)
         }
-        return NSColor(red: 0.06, green: 0.36, blue: 0.38, alpha: 1)
+        return NSColor(red: 0.08, green: 0.42, blue: 0.86, alpha: 1)
       })
   #elseif os(iOS)
     Color(
       uiColor: UIColor { traits in
         if traits.userInterfaceStyle == .dark {
-          return UIColor(red: 0.40, green: 0.87, blue: 0.85, alpha: 1)
+          return UIColor(red: 0.56, green: 0.78, blue: 1.0, alpha: 1)
         }
-        return UIColor(red: 0.06, green: 0.36, blue: 0.38, alpha: 1)
+        return UIColor(red: 0.08, green: 0.42, blue: 0.86, alpha: 1)
       })
   #endif
 }()
@@ -51,17 +51,17 @@ let labWarm: Color = {
     Color(
       nsColor: NSColor(name: nil) { appearance in
         if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-          return NSColor(red: 1, green: 0.74, blue: 0.42, alpha: 1)
+          return NSColor(red: 1.0, green: 0.52, blue: 0.52, alpha: 1)
         }
-        return NSColor(red: 0.57, green: 0.31, blue: 0.07, alpha: 1)
+        return NSColor(red: 0.78, green: 0.16, blue: 0.18, alpha: 1)
       })
   #elseif os(iOS)
     Color(
       uiColor: UIColor { traits in
         if traits.userInterfaceStyle == .dark {
-          return UIColor(red: 1, green: 0.74, blue: 0.42, alpha: 1)
+          return UIColor(red: 1.0, green: 0.52, blue: 0.52, alpha: 1)
         }
-        return UIColor(red: 0.57, green: 0.31, blue: 0.07, alpha: 1)
+        return UIColor(red: 0.78, green: 0.16, blue: 0.18, alpha: 1)
       })
   #endif
 }()

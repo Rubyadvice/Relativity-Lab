@@ -15,109 +15,496 @@ struct ExperimentGallery: View {
   let openWorkspace: (Workspace) -> Void
   var showModuleShortcuts = true
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var selectedChapter = 0
+  @State private var scrollProgress = 0.0
+  @State private var scrollVelocity = 0.0
+  @State private var pointerLocation: CGPoint?
 
   private var isCompact: Bool { horizontalSizeClass == .compact }
 
+  private struct ChapterPrinciple: Identifiable {
+    let id: String
+    let title: String
+    let quote: String
+    let icon: String
+    let destination: Workspace
+  }
+
+  private struct ChapterOverview: Identifiable {
+    let number: Int
+    let shortTitle: String
+    let title: String
+    let summary: String
+    let principles: [ChapterPrinciple]
+
+    var id: Int { number }
+  }
+
+  private var chapters: [ChapterOverview] {
+    [
+      ChapterOverview(
+        number: 1,
+        shortTitle: "1 · Equivalence",
+        title: "Chapter 1: The Equivalence Leap",
+        summary: "Starts with Galileo’s falling-object puzzle and builds to Einstein’s breakthrough: gravity and acceleration are locally identical, leaving no observer with a privileged seat.",
+        principles: [
+          ChapterPrinciple(
+            id: "weak-equivalence",
+            title: "Weak Equivalence",
+            quote: "A boulder has a thousand times more reason to fall than a feather—and a thousand times more reason not to budge.",
+            icon: "lightbulb",
+            destination: .studio(.intuition)
+          ),
+          ChapterPrinciple(
+            id: "einstein-equivalence",
+            title: "Einstein Equivalence",
+            quote: "To escape the weight of the world, simply let go of the floor.",
+            icon: "arrow.down.circle",
+            destination: .atlasTopic(.equivalence)
+          ),
+          ChapterPrinciple(
+            id: "general-relativity",
+            title: "General Relativity",
+            quote: "Motion has no referee—even a spinning seat can claim to be still and blame a force.",
+            icon: "clock.arrow.circlepath",
+            destination: .atlasTopic(.disk)
+          ),
+        ]
+      ),
+      ChapterOverview(
+        number: 2,
+        shortTitle: "2 · Geometry",
+        title: "Chapter 2: The Geometry of Spacetime",
+        summary: "Follows the consequences of equivalence: if gravity warps rulers and clocks, flat geometry breaks down, coordinates become arbitrary labels, and spacetime itself becomes a dynamic participant.",
+        principles: [
+          ChapterPrinciple(
+            id: "curved-spacetime",
+            title: "Curved Spacetime",
+            quote: "Gravity breaks the oldest promise in geometry: draw a circle around a star, and the rim outmeasures π.",
+            icon: "triangle",
+            destination: .atlasTopic(.geometry)
+          ),
+          ChapterPrinciple(
+            id: "metric-tensor",
+            title: "Metric Tensor",
+            quote: "Gravity does not tug on rulers and clocks; it is the hidden ink that marks their ticks.",
+            icon: "ruler",
+            destination: .atlasTopic(.metric)
+          ),
+          ChapterPrinciple(
+            id: "general-covariance",
+            title: "General Covariance",
+            quote: "Coordinates are only the handwriting; nature’s laws read the same no matter how you slant the page.",
+            icon: "grid",
+            destination: .atlasTopic(.coordinates)
+          ),
+          ChapterPrinciple(
+            id: "background-independence",
+            title: "Background Independence",
+            quote: "Spacetime isn’t a rigid box holding the universe; the contents decide the shape of the walls.",
+            icon: "book.pages",
+            destination: .origin(.geometry)
+          ),
+        ]
+      ),
+      ChapterOverview(
+        number: 3,
+        shortTitle: "3 · Curvature",
+        title: "Chapter 3: Motion, Light, and True Curvature",
+        summary: "Shows how planets, light beams, and the rest of physics behave inside curved spacetime—and how to tell genuine curvature apart from a mere change of coordinates.",
+        principles: [
+          ChapterPrinciple(
+            id: "geodesic-principle",
+            title: "Geodesic Principle",
+            quote: "Earth has been flying dead straight for four billion years—and somehow keeps arriving back where it started.",
+            icon: "point.topleft.down.to.point.bottomright.curvepath",
+            destination: .atlasTopic(.geodesic)
+          ),
+          ChapterPrinciple(
+            id: "light-speed",
+            title: "Light Speed",
+            quote: "Gravity can bend a sunbeam’s road, but never its speedometer.",
+            icon: "sun.horizon",
+            destination: .atlasTopic(.bending)
+          ),
+          ChapterPrinciple(
+            id: "intrinsic-curvature",
+            title: "Intrinsic Curvature",
+            quote: "Carry an arrow around a closed loop in curved spacetime without turning it once, and it still comes home pointing the wrong way.",
+            icon: "globe",
+            destination: .atlasTopic(.curvature)
+          ),
+          ChapterPrinciple(
+            id: "minimal-coupling",
+            title: "Minimal Coupling",
+            quote: "Gravity doesn’t rewrite the rest of physics; it just hands the old equations a curved ruler.",
+            icon: "chart.bar.doc.horizontal",
+            destination: .atlasTopic(.tensors)
+          ),
+        ]
+      ),
+      ChapterOverview(
+        number: 4,
+        shortTitle: "4 · Field Equations",
+        title: "Chapter 4: The Field Equations and the Return to Newton",
+        summary: "Closes the loop by asking what bends spacetime in the first place, how Einstein’s equations lock in conservation automatically, and how everyday Newtonian gravity emerges from warped time.",
+        principles: [
+          ChapterPrinciple(
+            id: "universal-coupling",
+            title: "Universal Coupling",
+            quote: "Everything that carries energy has weight—even light, and even the pressure holding a star apart.",
+            icon: "bolt.horizontal",
+            destination: .atlasTopic(.radiation)
+          ),
+          ChapterPrinciple(
+            id: "field-equations",
+            title: "Field Equations",
+            quote: "Matter tells spacetime how to curve, and the curve itself carries enough energy to bend it further.",
+            icon: "function",
+            destination: .studio(.overview)
+          ),
+          ChapterPrinciple(
+            id: "energy-conservation",
+            title: "Energy Conservation",
+            quote: "Energy is not conserved by a separate decree; the geometry of spacetime leaves nowhere for it to leak.",
+            icon: "pencil.and.outline",
+            destination: .studio(.derivation)
+          ),
+          ChapterPrinciple(
+            id: "correspondence",
+            title: "Correspondence",
+            quote: "Everyday gravity feels like a pull through space, yet it is mostly the quiet slope of slower time.",
+            icon: "arrow.down.to.line",
+            destination: .atlasTopic(.field)
+          ),
+        ]
+      ),
+    ]
+  }
+
+  private struct ExperimentCard: Identifiable {
+    let step: Int
+    let title: String
+    let icon: String
+    let takeaway: String
+    let action: () -> Void
+
+    var id: Int { step }
+  }
+
+  private var cards: [ExperimentCard] {
+    [
+      ExperimentCard(
+        step: 1,
+        title: galleryTitle(for: .train),
+        icon: Lab.train.icon,
+        takeaway: "There is no such thing as universal “now”",
+        action: { openExperiment(.train) }
+      ),
+      ExperimentCard(
+        step: 2,
+        title: galleryTitle(for: .cloud),
+        icon: Lab.cloud.icon,
+        takeaway: "Gravity isn’t a force — it’s a shape",
+        action: { openExperiment(.cloud) }
+      ),
+      ExperimentCard(
+        step: 3,
+        title: "Light bending",
+        icon: "sun.horizon",
+        takeaway: "Space and time bend light equally",
+        action: openEclipse
+      ),
+      ExperimentCard(
+        step: 4,
+        title: galleryTitle(for: .clocks),
+        icon: Lab.clocks.icon,
+        takeaway: "Time dilation is the color red",
+        action: { openExperiment(.clocks) }
+      ),
+      ExperimentCard(
+        step: 5,
+        title: galleryTitle(for: .orbit),
+        icon: Lab.orbit.icon,
+        takeaway: "Even orbits can orbit",
+        action: { openExperiment(.orbit) }
+      ),
+    ]
+  }
+
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: isCompact ? 18 : 24) {
-        if let close {
-          HStack {
-            Text("All experiments").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button(action: close) { Label("Close gallery", systemImage: "xmark") }
-              .labelStyle(.iconOnly)
-              .glassNavigationButton()
-              .keyboardShortcut(.escape, modifiers: [])
-          }
-        } else {
-          VStack(alignment: .leading, spacing: 8) {
-            Text("Relativity Lab").font(.system(size: isCompact ? 34 : 46, weight: .bold))
-              .accessibilityAddTraits(.isHeader)
-            Text("Explore how motion and gravity change what clocks, light, and orbits reveal.")
-              .font(isCompact ? .callout : .title3).foregroundStyle(.secondary)
-          }.padding(.vertical, isCompact ? 4 : 12)
-          if showModuleShortcuts {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: isCompact ? 155 : 205), spacing: 10)], spacing: 10) {
-              module("Explanation", "text.book.closed", .explanation)
-              module("Origins and Derivations", "book.pages", .foundations)
-              module("Explore concepts", "map", .atlas)
-              module("Field Equation Studio", "function", .studio(.intuition))
+    ZStack {
+      CosmicBackdrop(
+        mode: .warp,
+        scrollProgress: scrollProgress,
+        scrollVelocity: scrollVelocity,
+        pointerLocation: pointerLocation,
+        intensity: 0.90
+      )
+
+      ScrollView {
+        VStack(alignment: .leading, spacing: isCompact ? 20 : 28) {
+          if let close {
+            HStack {
+              Text("All experiments").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+              Spacer()
+              Button(action: close) { Label("Close gallery", systemImage: "xmark") }
+                .labelStyle(.iconOnly)
+                .glassNavigationButton()
+                .keyboardShortcut(.escape, modifiers: [])
             }
-          }
-          Text("Immersive Experiments").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-        }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: isCompact ? 260 : 240), spacing: isCompact ? 14 : 18)], spacing: isCompact ? 14 : 18) {
-          tile(
-            "Light bending", icon: "sun.horizon", artwork: EclipseArtwork.image, action: openEclipse
-          )
-          ForEach(Lab.allCases) { item in
-            tile(galleryTitle(for: item), icon: item.icon, artwork: artwork(for: item)) {
-              openExperiment(item)
+          } else {
+            VStack(alignment: .leading, spacing: 10) {
+              Text("Relativity Lab")
+                .font(.system(size: isCompact ? 36 : 48, weight: .semibold, design: .default))
+                .tracking(-0.8)
+                .accessibilityAddTraits(.isHeader)
+              Text("Explore how motion and gravity change what clocks, light, and orbits reveal.")
+                .font(isCompact ? .callout : .title3)
+                .foregroundStyle(.secondary)
             }
-          }
-        }
-        if close == nil {
-          DisclosureGroup("Guided Labs Archive") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: isCompact ? 155 : 225), spacing: 10)], spacing: 10) {
-              ForEach(Lab.allCases) { item in
-                module(item.rawValue, item.icon, .lab(item))
+            .padding(.vertical, isCompact ? 4 : 10)
+
+            if showModuleShortcuts {
+              LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: isCompact ? 155 : 205), spacing: 12)],
+                spacing: 12
+              ) {
+                module("Explanation", "text.book.closed", .explanation)
+                module("Origins and Derivations", "book.pages", .foundations)
+                module("Explore concepts", "map", .atlas)
+                module("Field Equation Studio", "function", .studio(.intuition))
               }
-            }.padding(.top, 10)
+            }
+
+            Text("Immersive Experiments")
+              .font(.title2.weight(.semibold))
+              .accessibilityAddTraits(.isHeader)
+          }
+
+          if isCompact {
+            VStack(spacing: 16) {
+              ForEach(cards) { card in
+                ExperimentTileView(card: card)
+              }
+            }
+          } else {
+            VStack(spacing: 18) {
+              HStack(alignment: .top, spacing: 18) {
+                ForEach(cards.prefix(3)) { card in
+                  ExperimentTileView(card: card)
+                }
+              }
+              .fixedSize(horizontal: false, vertical: true)
+
+              HStack(alignment: .top, spacing: 18) {
+                ForEach(cards.dropFirst(3)) { card in
+                  ExperimentTileView(card: card, featured: true)
+                }
+              }
+              .fixedSize(horizontal: false, vertical: true)
+            }
+          }
+
+          if close == nil {
+            conceptualRoadmap
           }
         }
-      }.padding(isCompact ? 16 : 32).frame(maxWidth: 1120).frame(maxWidth: .infinity)
+        .padding(isCompact ? 16 : 32)
+        .frame(maxWidth: 1120)
+        .frame(maxWidth: .infinity)
+      }
+      .scrollContentBackground(.hidden)
+      .trackCosmicScroll(progress: $scrollProgress, velocity: $scrollVelocity)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(labWindowBackground)
+    .onContinuousHover { phase in
+      switch phase {
+      case .active(let location): pointerLocation = location
+      case .ended: pointerLocation = nil
+      }
+    }
+    .environment(\.colorScheme, .dark)
     .accessibilityElement(children: .contain)
   }
 
   private func module(_ title: String, _ icon: String, _ workspace: Workspace) -> some View {
-    Button { openWorkspace(workspace) } label: {
-      Label(title, systemImage: icon).font(.headline)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .padding(.horizontal, 14)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-    }.buttonStyle(.plain)
+    LiquidGlassModuleButton(title: title, icon: icon) {
+      openWorkspace(workspace)
+    }
   }
 
-  private func tile(_ title: String, icon: String, artwork: Image?, action: @escaping () -> Void)
-    -> some View
-  {
-    Button(action: action) {
-      VStack(alignment: .leading, spacing: 0) {
-        GeometryReader { imageArea in
-          ZStack {
-            Color(red: 0.035, green: 0.055, blue: 0.085)
-            if let artwork {
-              artwork.resizable().scaledToFill()
-                .frame(width: imageArea.size.width, height: imageArea.size.height)
+  private var conceptualRoadmap: some View {
+    let chapter = chapters[selectedChapter]
+    return VStack(alignment: .leading, spacing: 18) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("The Road to General Relativity")
+          .font(.system(size: isCompact ? 26 : 34, weight: .semibold, design: .default))
+          .tracking(-0.5)
+          .accessibilityAddTraits(.isHeader)
+        Text("Four chapters of ideas — select any principle to jump straight to its interactive section.")
+          .font(isCompact ? .callout : .body)
+          .foregroundStyle(.white.opacity(0.72))
+      }
+
+      ScrollView(.horizontal) {
+        GlassSelection(
+          "Chapters", selection: $selectedChapter, options: Array(chapters.indices)
+        ) { chapters[$0].shortTitle }
+      }
+      .scrollIndicators(.hidden)
+
+      VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text(chapter.title)
+            .font(.system(size: isCompact ? 22 : 28, weight: .semibold, design: .default))
+            .tracking(-0.4)
+            .foregroundStyle(.white)
+          Text(chapter.summary)
+            .font(.system(size: isCompact ? 15 : 17, weight: .regular, design: .default))
+            .foregroundStyle(.white.opacity(0.78))
+            .lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
+        Divider().overlay(.white.opacity(0.14))
+
+        if isCompact {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 14)], spacing: 14) {
+            ForEach(chapter.principles) { principle in
+              PrincipleTileView(principle: principle, compact: true) {
+                openWorkspace(principle.destination)
+              }
             }
-          }.clipped()
-        }.aspectRatio(1.9, contentMode: .fit).accessibilityHidden(true)
-        HStack(spacing: 10) {
-          Image(systemName: icon).foregroundStyle(labInk)
-          Text(title).font(.headline)
-          Spacer(minLength: 4)
-          Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
-        }.padding(14)
-      }.background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+          }
+        } else {
+          HStack(alignment: .top, spacing: 16) {
+            ForEach(chapter.principles) { principle in
+              PrincipleTileView(principle: principle, compact: false) {
+                openWorkspace(principle.destination)
+              }
+            }
+          }
+          .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      .id(selectedChapter)
+      .transition(.opacity)
+      .padding(isCompact ? 20 : 30)
+      .liquidGlassCard(cornerRadius: 26)
+      .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: selectedChapter)
+    }
+    .padding(.top, 10)
+  }
+
+  private struct PrincipleTileView: View {
+    let principle: ChapterPrinciple
+    let compact: Bool
+    let action: () -> Void
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+      Button(action: action) {
+        VStack(alignment: .leading, spacing: 14) {
+          Text(principle.title)
+            .font(.system(size: compact ? 18 : 21, weight: .semibold, design: .default))
+            .tracking(-0.3)
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+
+          Text(principle.quote)
+            .font(.system(size: compact ? 14 : 15.5, weight: .regular, design: .default))
+            .foregroundStyle(.white.opacity(0.80))
+            .lineSpacing(4.5)
+            .fixedSize(horizontal: false, vertical: true)
+
+          Spacer(minLength: 0)
+        }
+        .padding(compact ? 18 : 24)
+        .frame(maxWidth: .infinity, minHeight: compact ? 152 : 204, maxHeight: .infinity, alignment: .topLeading)
+        .background(
+          .white.opacity(hovered ? 0.10 : 0.055),
+          in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
         .overlay {
-          RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary, lineWidth: 1)
+          RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .strokeBorder(
+              hovered ? labInk.opacity(0.55) : .white.opacity(0.12),
+              lineWidth: hovered ? 1.15 : 0.75
+            )
             .allowsHitTesting(false)
         }
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-    }.buttonStyle(.plain).accessibilityLabel(title)
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+      }
+      .buttonStyle(.plain)
+      .scaleEffect(hovered && !reduceMotion ? 1.018 : 1.0)
+      .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82), value: hovered)
+      .onHover { hovered = $0 }
+    }
   }
 
-  private func artwork(for item: Lab) -> Image? {
-    switch item {
-    case .train: TrainArtwork.image
-    case .cloud: CabinArtwork.image
-    case .clocks: RedshiftArtwork.image
-    case .orbit: MercuryArtwork.image
+  private struct LiquidGlassModuleButton: View {
+    let title: String
+    let icon: String
+    let action: () -> Void
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+      Button(action: action) {
+        Label(title, systemImage: icon)
+          .font(.headline)
+          .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+          .padding(.horizontal, 14)
+          .liquidGlassCard(cornerRadius: 14, hovered: hovered)
+          .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+      }
+      .buttonStyle(.plain)
+      .scaleEffect(hovered && !reduceMotion ? 1.015 : 1.0)
+      .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82), value: hovered)
+      .onHover { hovered = $0 }
+    }
+  }
+
+  private struct ExperimentTileView: View {
+    let card: ExperimentCard
+    var featured = false
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+      Button(action: card.action) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text(card.title)
+            .font(.system(size: featured ? 26 : 23, weight: .semibold, design: .default))
+            .tracking(-0.5)
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+
+          Text(card.takeaway)
+            .font(.system(size: featured ? 17 : 16, weight: .medium, design: .default))
+            .foregroundStyle(labInk)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(featured ? 28 : 26)
+        .frame(
+          maxWidth: .infinity,
+          minHeight: featured ? 148 : 156,
+          maxHeight: .infinity,
+          alignment: .leading
+        )
+        .liquidGlassCard(cornerRadius: 24, hovered: hovered)
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+      }
+      .buttonStyle(.plain)
+      .scaleEffect(hovered && !reduceMotion ? 1.015 : 1.0)
+      .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: hovered)
+      .onHover { hovered = $0 }
+      .accessibilityLabel(card.title)
+      .accessibilityHint(card.takeaway)
     }
   }
 }
