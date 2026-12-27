@@ -10,6 +10,7 @@ enum Workspace: Hashable {
   case atlasTopic(AtlasTopic)
   case origin(Origin)
   case immersive(Lab)
+  case motion(MotionLab)
   case studio(Perspective)
 }
 
@@ -55,6 +56,7 @@ struct LabWindow: View {
   private enum ActiveImmersive: Hashable, Identifiable {
     case eclipse
     case lab(Lab)
+    case motion(MotionLab)
 
     var id: Self { self }
   }
@@ -79,6 +81,7 @@ struct LabWindow: View {
   @AppStorage("immersiveTrainTime") private var trainTime = -1.5
   @AppStorage("immersiveTrainFrame") private var movingFrame = false
   @AppStorage("immersiveTrainSpacetime") private var trainSpacetime = false
+  @AppStorage("motionDiagram") private var motionDiagram = false
   @AppStorage("readerTrainSpeed") private var readerTrainSpeed = -1.0
   @AppStorage("cabinFreeFall") private var cabinFreeFall = false
   @AppStorage("cabinElapsed") private var cabinElapsed = 0.0
@@ -210,7 +213,7 @@ struct LabWindow: View {
 
         Tab("Atlas", systemImage: "map", value: AppTab.atlas) {
           NavigationStack {
-            AtlasView(topic: $atlasTopic)
+            AtlasView(topic: $atlasTopic, openWorkspace: navigateIOS)
               .navigationTitle("Explore concepts")
               .navigationBarTitleDisplayMode(.inline)
               .toolbar {
@@ -277,6 +280,8 @@ struct LabWindow: View {
         openEclipse()
       case .immersive(let experiment):
         openImmersive(experiment)
+      case .motion(let experiment):
+        openImmersive(.motion(experiment))
       }
     }
   #endif
@@ -321,6 +326,9 @@ struct LabWindow: View {
         preset: $orbitPreset, cycle: $orbitCycle, closeUp: displayMode($orbitCloseUp).wrappedValue,
         newtonian: $orbitNewtonian, close: leaveImmersive
       )
+    case .motion(let experiment):
+      ImmersiveMotion(
+        lab: experiment, display: displayMode($motionDiagram).wrappedValue, close: leaveImmersive)
     }
   }
 
@@ -336,6 +344,9 @@ struct LabWindow: View {
       modeSelector(displayMode($redshiftTiming), "Scene", "Pulse timing")
     case .lab(.orbit):
       modeSelector(displayMode($orbitCloseUp), "Orbit", "Perihelion")
+    case .motion(let experiment):
+      modeSelector(
+        displayMode($motionDiagram), experiment.displayNames.scene, experiment.displayNames.diagram)
     }
   }
 
@@ -353,9 +364,16 @@ struct LabWindow: View {
           sidebarRow("Explore concepts", icon: "map", workspace: .atlas)
           sidebarRow("Field Equation Studio", icon: "function", workspace: .studio(studioPerspective))
         }
-        Section("Immersive Experiments") {
+        Section("Motion Experiments") {
+          sidebarRow(
+            immersiveSidebarTitle(for: .train), icon: Lab.train.icon, workspace: .immersive(.train))
+          ForEach(MotionLab.allCases) { item in
+            sidebarRow(item.rawValue, icon: item.icon, workspace: .motion(item))
+          }
+        }
+        Section("Gravity Experiments") {
           sidebarRow("Light bending", icon: "sun.horizon", workspace: .eclipse)
-          ForEach(Lab.allCases) { item in
+          ForEach(Lab.allCases.filter { $0 != .train }) { item in
             sidebarRow(immersiveSidebarTitle(for: item), icon: item.icon, workspace: .immersive(item))
           }
         }
@@ -381,7 +399,7 @@ struct LabWindow: View {
               }
             }
           } else if workspace == .atlas {
-            AtlasView(topic: $atlasTopic)
+            AtlasView(topic: $atlasTopic, openWorkspace: navigate)
           } else if case .studio = workspace {
             VStack(spacing: 0) {
               ScrollView(.horizontal) {
@@ -501,6 +519,7 @@ struct LabWindow: View {
     case .lab(.clocks): return "Gravitational redshift"
     case .lab(.orbit):
       return orbitPreset == .mercury ? "Mercury’s perihelion precession" : "Perihelion in a compact orbit"
+    case .motion(let experiment): return experiment.rawValue
     }
   }
 
@@ -518,6 +537,7 @@ struct LabWindow: View {
       switch activeImmersive {
       case .eclipse: return .eclipse
       case .lab(let experiment): return .immersive(experiment)
+      case .motion(let experiment): return .motion(experiment)
       }
     }
     return gallery ? nil : workspace
@@ -529,6 +549,8 @@ struct LabWindow: View {
       openEclipse()
     case .immersive(let experiment):
       openImmersive(experiment)
+    case .motion(let experiment):
+      openImmersive(.motion(experiment))
     case .atlasTopic(let selected):
       closeImmersive()
       gallery = false
@@ -609,6 +631,8 @@ struct LabWindow: View {
       case .lab(.orbit):
         readerOrbitPreset = orbitPreset
         readerOrbitCycles = Int(orbitCycle)
+      case .motion:
+        break
       }
     }
     combined = false

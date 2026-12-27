@@ -187,7 +187,7 @@ For Mercury ($a \approx 5.79 \times 10^{10}\,\text{m}$, $e \approx 0.2056$, orbi
 
 Special Relativity (SR) successfully unified space, time, and electromagnetism, but it only applies to **inertial reference frames**—observers moving at constant velocity in flat Minkowski spacetime without gravity. Trying to fit gravity into this picture immediately creates two major problems:
 
-* **Conflict with causality:** Newton's law of universal gravitation, $F = \frac{GMm}{r^2}$, assumes gravity acts instantaneously across space. If the Sun vanished, Newton's theory says Earth's orbit would change at the exact same instant—violating SR's strict cosmic speed limit, $c$.
+* **Conflict with causality:** Newton's law of universal gravitation, $F = \frac{GMm}{r^2}$, assumes gravity acts instantaneously across space. If the Sun vanished, Newton's theory says Earth's orbit would change at the exact same instant—violating SR's rule that nothing outruns light, $c$.
 * **The mystery of inertial frames:** Both Newton's mechanics and SR treat flat spacetime as a fixed, invisible stage that tells objects how to move in straight lines, yet matter has no effect on the stage itself. Physicist Ernst Mach pointed out how unnatural it is to postulate a physical entity (space) that acts on matter without being acted upon in return.
 
 ### The Equivalence Principle
@@ -405,7 +405,7 @@ where $a$ is the semi-major axis and $e$ is the orbital eccentricity. For Mercur
 
 ## 1. Why We Needed a Bigger Theory of Relativity (and General Covariance)
 
-In 1905, Albert Einstein published **Special Relativity**, which showed that space and time are woven together into a single four-dimensional fabric called **spacetime**, and that the speed of light ($c$) is the ultimate cosmic speed limit. It was a triumph, yet it came with a major catch: it was "special" because it only worked for **inertial frames**—observers moving at a steady speed in a straight line, with no gravity around.
+In 1905, Albert Einstein published **Special Relativity**, which showed that space and time are woven together into a single four-dimensional fabric called **spacetime**, and that the speed of light ($c$) is a fixed exchange rate between space and time, which makes it the fastest that anything can travel. It was a triumph, yet it came with a major catch: it was "special" because it only worked for **inertial frames**—observers moving at a steady speed in a straight line, with no gravity around.
 
 Two big clues told Einstein his work wasn't finished:
 * **Gravity broke the speed limit:** Isaac Newton's famous law of gravity ($F = \frac{GMm}{r^2}$) assumed that gravity pulls instantaneously across the entire universe. If the Sun suddenly disappeared, Newton's formula said Earth would fly off its orbit at that exact same second—faster than the 8 minutes it takes sunlight to reach us.
@@ -550,9 +550,9 @@ Where gravity is stronger or things move at light speed, Einstein's theory makes
 | **3. Mercury's Precession** | Mercury's oval orbit slowly rotates forward by an extra $43$ arcseconds per century | Close to the Sun, strong curvature adds a tiny extra inward pull | Instantly solved a 60-year-old mystery in astronomy |
 
 #### 1. Gravitational Redshift (Gravity Slows Time)
-Because clocks tick slower in stronger gravity, a light wave sent upward from the surface of a star or planet gets stretched out as it climbs to where time runs faster. Stretching a light wave lowers its frequency, shifting it slightly toward the red end of the spectrum (a **gravitational redshift**).
+Because clocks tick slower deeper in a gravitational field, a light wave sent upward from the surface of a star or planet gets stretched out as it climbs to where time runs faster. Stretching a light wave lowers its frequency, shifting it slightly toward the red end of the spectrum (a **gravitational redshift**).
 
-In 1960, physicists Robert Pound and Glen Rebka measured this shift across a $22.5$-meter ($74$-foot) tower at Harvard. Today, you use this test every time you open maps on your phone: GPS satellites orbit high above Earth where gravity is weaker, so their clocks tick faster than clocks on the ground. Without General Relativity's clock corrections, GPS locations would drift off by more than 10 kilometers (6 miles) every single day.
+In 1960, physicists Robert Pound and Glen Rebka measured this shift across a $22.5$-meter ($74$-foot) tower at Harvard. Today, you use this test every time you open maps on your phone: GPS satellites orbit high in Earth's gravitational field, so their clocks tick faster than clocks on the ground. Without General Relativity's clock corrections, GPS locations would drift off by more than 10 kilometers (6 miles) every single day.
 
 #### 2. Bending of Light
 Even though light has no rest mass, it travels along geodesics through curved spacetime. Because light zooms across *space* at the maximum speed $c$, it feels both the warping of time *and* the warping of space equally—causing starlight skimming past the Sun to bend **twice as much** as a Newtonian estimate predicts.

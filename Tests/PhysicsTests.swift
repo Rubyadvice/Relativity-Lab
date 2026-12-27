@@ -142,3 +142,107 @@ extension PhysicsTests {
       mercury.accumulatedAdvance(after: 1))
   }
 }
+
+extension PhysicsTests {
+  func testRapiditiesAddWhereSpeedsDoNot() {
+    let sum = Motion.speed(rapidity: Motion.rapidity(0.6) + Motion.rapidity(0.6))
+    XCTAssertEqual(sum, 1.2 / 1.36, accuracy: 1e-12)
+    XCTAssertLessThan(Motion.speed(rapidity: 10), 1)
+    let twice = Event(3, 5).boosted(0.6).boosted(0.6)
+    let once = Event(3, 5).boosted(sum)
+    XCTAssertEqual(twice.x, once.x, accuracy: 1e-12)
+    XCTAssertEqual(twice.t, once.t, accuracy: 1e-12)
+  }
+
+  func testChasingLightNeedsSimultaneity() {
+    XCTAssertEqual(Motion.chasedLightWithoutSimultaneity(0), 1, accuracy: 1e-12)
+    XCTAssertEqual(Motion.chasedLightWithoutSimultaneity(0.6), 0.625, accuracy: 1e-12)
+    for speed in [0, 0.3, 0.6, 0.95] {
+      XCTAssertEqual(Motion.chasedLight(speed), 1, accuracy: 1e-12)
+    }
+  }
+
+  func testCouchFitsOnlyWhenTurned() {
+    XCTAssertEqual(TurningCouch(angle: 0).width, 2)
+    XCTAssertFalse(TurningCouch(angle: 0).fits)
+    XCTAssertEqual(TurningCouch(angle: .pi / 2).width, 0.8, accuracy: 1e-12)
+    XCTAssertTrue(TurningCouch(angle: .pi / 2).fits)
+  }
+
+  func testShipAndTunnelAgreeOnEvents() {
+    let ship = TunnelShip(speed: 0.6)
+    XCTAssertEqual(ship.shipLength(shipFrame: false), 0.8, accuracy: 1e-12)
+    XCTAssertEqual(ship.tunnelLength(shipFrame: true), 0.64, accuracy: 1e-12)
+    XCTAssertTrue(ship.clearsDoors)
+    XCTAssertFalse(TunnelShip(speed: 0.59).clearsDoors)
+    // The exit door closes first for the ship, just ahead of its nose.
+    let exit = ship.closing(.exit, shipFrame: true)
+    let entry = ship.closing(.entry, shipFrame: true)
+    XCTAssertEqual(exit.t, -0.3, accuracy: 1e-12)
+    XCTAssertEqual(entry.t, 0.3, accuracy: 1e-12)
+    XCTAssertEqual(exit.x, 0.5, accuracy: 1e-12)
+    XCTAssertEqual(entry.x, -0.5, accuracy: 1e-12)
+    for speed in [0.3, 0.6, 0.9] {
+      let model = TunnelShip(speed: speed)
+      for door in TunnelShip.Door.allCases {
+        let event = model.closing(door, shipFrame: true)
+        let side = door == .entry ? -0.5 : 0.5
+        XCTAssertEqual(
+          event.x,
+          model.tunnelCenter(at: event.t, shipFrame: true)
+            + side * model.tunnelLength(shipFrame: true), accuracy: 1e-12)
+        XCTAssertEqual(abs(event.x) >= 0.5 - 1e-12, model.clearsDoors)
+      }
+    }
+    XCTAssertEqual(ship.slantedCut.drawn, 1.16619, accuracy: 1e-5)
+    XCTAssertEqual(ship.slantedCut.measured, 0.8, accuracy: 1e-12)
+  }
+
+  func testWirePullAgreesBetweenFrames() {
+    for speed in [0, 0.3, 0.6, 0.8] {
+      let wire = CurrentWire(speed: speed)
+      XCTAssertEqual(wire.netDensity(chargeFrame: false), 0)
+      XCTAssertEqual(wire.magneticPull(chargeFrame: true), 0)
+      XCTAssertEqual(
+        wire.totalPull(chargeFrame: false),
+        wire.totalPull(chargeFrame: true) / Motion.gamma(speed), accuracy: 1e-12)
+      XCTAssertEqual(
+        wire.approach(properTime: 1.5, chargeFrame: false),
+        wire.approach(properTime: 1.5, chargeFrame: true), accuracy: 1e-12)
+    }
+    XCTAssertEqual(CurrentWire(speed: 0.6).netDensity(chargeFrame: true), 0.45, accuracy: 1e-12)
+  }
+
+  func testLampMassLossBalancesMomentum() {
+    for speed in [0, 0.3, 0.6, 0.8] {
+      let lamp = FlashingLamp(energy: 0.2, speed: speed)
+      XCTAssertEqual(
+        lamp.momentumAfter + lamp.netFlashMomentum, lamp.momentumBefore, accuracy: 1e-12)
+      let energyAfter =
+        lamp.massAfter * Motion.gamma(speed) + lamp.flashMomentum(forward: true)
+        + lamp.flashMomentum(forward: false)
+      XCTAssertEqual(energyAfter, Motion.gamma(speed), accuracy: 1e-12)
+    }
+    XCTAssertEqual(FlashingLamp(energy: 0.2, speed: 0.6).frequency(forward: true), 2, accuracy: 1e-12)
+    XCTAssertEqual(FlashingLamp(energy: 0.2, speed: 0.6).frequency(forward: false), 0.5, accuracy: 1e-12)
+  }
+
+  func testTravelerSkyCrowdsForward() {
+    let still = TravelerSky(speed: 0)
+    XCTAssertEqual(still.apparentAngle(1.2), 1.2, accuracy: 1e-12)
+    XCTAssertEqual(still.shift(1.2), 1, accuracy: 1e-12)
+    let fast = TravelerSky(speed: 0.6)
+    XCTAssertEqual(cos(fast.apparentAngle(.pi / 2)), 0.6, accuracy: 1e-12)
+    XCTAssertEqual(fast.shift(0), Motion.doppler(approaching: 0.6), accuracy: 1e-12)
+    XCTAssertEqual(fast.shift(.pi), Motion.doppler(approaching: -0.6), accuracy: 1e-12)
+    // Stars that appear in the forward half are those with cos θ > −v at rest.
+    let boundary = acos(-0.6)
+    XCTAssertEqual(fast.apparentAngle(boundary), .pi / 2, accuracy: 1e-12)
+    XCTAssertEqual(fast.forwardShare, (1 - cos(boundary)) / 2, accuracy: 1e-12)
+  }
+
+  func testFluxSpreading() {
+    XCTAssertEqual(FluxSpreading.strength(distance: 2, spatialDimensions: 3), 0.25)
+    XCTAssertEqual(FluxSpreading.strength(distance: 2, spatialDimensions: 4), 0.125)
+  }
+}

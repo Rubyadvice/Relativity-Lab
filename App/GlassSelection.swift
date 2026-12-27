@@ -11,6 +11,12 @@ struct GlassSelection<Value: Hashable>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
   @Environment(\.colorScheme) private var colorScheme
+  #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var widthClass
+    private var isNarrow: Bool { widthClass == .compact }
+  #else
+    private let isNarrow = false
+  #endif
 
   init(
     _ title: String, selection: Binding<Value>, options: [Value], label: @escaping (Value) -> String
@@ -31,7 +37,8 @@ struct GlassSelection<Value: Hashable>: View {
             Text(label(value))
               .font(.callout.weight(.medium))
               .lineLimit(1)
-              .padding(.horizontal, 12)
+              .minimumScaleFactor(isNarrow ? 0.75 : 1)
+              .padding(.horizontal, isNarrow ? 8 : 12)
               .frame(minHeight: 28)
               .contentShape(Capsule())
               .background {
@@ -45,12 +52,14 @@ struct GlassSelection<Value: Hashable>: View {
                 }
               }
           }.buttonStyle(.plain)
+            .accessibilityAddTraits(value == selection ? .isSelected : [])
         }
       }
       .padding(4)
       .glassEffect(.regular, in: Capsule())
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: selection)
-      .accessibilityRepresentation { nativePicker }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(title)
     } else {
       nativePicker
     }

@@ -369,6 +369,7 @@ struct ExperimentPages<Page: Hashable, Panel: View>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
   @State private var visiblePage: Page?
+  @State private var pageMotion = PageMotion()
 
   private var scrollPosition: Binding<Page?> {
     Binding(get: { visiblePage ?? selection }, set: { visiblePage = $0 })
@@ -439,24 +440,34 @@ struct ExperimentPages<Page: Hashable, Panel: View>: View {
 
   private var scroller: some View {
     GeometryReader { viewport in
-      ScrollView(.horizontal) {
-        LazyHStack(spacing: 0) {
-          ForEach(pages, id: \.self) { page in
-            let active = page == selection
-            panel(page, active)
-              .frame(width: viewport.size.width, height: viewport.size.height)
-              .clipped()
-              .allowsHitTesting(active)
-              .accessibilityHidden(!active)
-              .id(page)
-          }
-        }.scrollTargetLayout()
+      ScrollViewReader { reader in
+        ScrollView(.horizontal) {
+          LazyHStack(spacing: 0) {
+            ForEach(pages, id: \.self) { page in
+              let active = page == selection
+              panel(page, active)
+                .frame(width: viewport.size.width, height: viewport.size.height)
+                .clipped()
+                .lorentzContraction(pageMotion)
+                .allowsHitTesting(active)
+                .accessibilityHidden(!active)
+                .id(page)
+            }
+          }.scrollTargetLayout()
+        }
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.never, axes: .horizontal)
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: scrollPosition)
+        .trackPageMotion(pageMotion)
+        .onAppear { visiblePage = selection }
+        // A remembered page is only reachable once the pages have a width.
+        .onChange(of: viewport.size.width, initial: true) { _, width in
+          guard width > 0 else { return }
+          let page = selection
+          Task { reader.scrollTo(page, anchor: .leading) }
+        }
       }
-      .scrollContentBackground(.hidden)
-      .scrollIndicators(.never, axes: .horizontal)
-      .scrollTargetBehavior(.paging)
-      .scrollPosition(id: scrollPosition)
-      .onAppear { visiblePage = selection }
     }
   }
 }
@@ -508,19 +519,14 @@ struct ExperimentPages<Page: Hashable, Panel: View>: View {
     @State private var lastTranslationY: CGFloat = 0
 
     func body(content: Content) -> some View {
-      content.simultaneousGesture(
-        DragGesture(minimumDistance: 12)
-          .onChanged { value in
-            guard active else { return }
-            let dx = abs(value.translation.width)
-            let dy = abs(value.translation.height)
-            guard dy > dx * 1.25 else { return }
-            let delta = value.translation.height - lastTranslationY
-            lastTranslationY = value.translation.height
-            let fraction = Double(-delta) / 320
-            scrub(min(0.2, max(-0.2, fraction)))
-          }
-          .onEnded { _ in lastTranslationY = 0 }
+      content.gesture(
+        AxisDrag(axis: .vertical, isEnabled: active) { translation, _ in
+          let delta = translation.y - lastTranslationY
+          lastTranslationY = translation.y
+          scrub(min(0.2, max(-0.2, Double(-delta) / 320)))
+        } ended: {
+          lastTranslationY = 0
+        }
       )
     }
   }

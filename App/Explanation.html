@@ -108,8 +108,9 @@
     .ray-measurement { color: var(--link); font-weight: 500; }
     @media (prefers-contrast: more) { nav { border: 1px solid currentColor; } }
     @media print {
-      :root { color-scheme: light; --paper: white; --ink: black; }
+      :root { color-scheme: light; --paper: white; --ink: black; font-size: 14px; }
       h2, h3, h4 { break-after: avoid; }
+      nav, figure, .display-equation { break-inside: avoid; }
     }
   </style>
 </head>
@@ -1028,7 +1029,7 @@ gravitation,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mi>M</mi><mi>m</mi></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">F = \frac{GMm}{r^2}</annotation></semantics></math>,
 assumes gravity acts instantaneously across space. If the Sun vanished,
 Newton’s theory says Earth’s orbit would change at the exact same
-instant—violating SR’s strict cosmic speed limit,
+instant—violating SR’s rule that nothing outruns light,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.</li>
 <li><strong>The mystery of inertial frames:</strong> Both Newton’s
 mechanics and SR treat flat spacetime as a fixed, invisible stage that
@@ -1769,7 +1770,8 @@ Relativity</strong>, which showed that space and time are woven together
 into a single four-dimensional fabric called <strong>spacetime</strong>,
 and that the speed of light
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>)
-is the ultimate cosmic speed limit. It was a triumph, yet it came with a
+is a fixed exchange rate between space and time, which makes it the
+fastest that anything can travel. It was a triumph, yet it came with a
 major catch: it was “special” because it only worked for
 <strong>inertial frames</strong>—observers moving at a steady speed in a
 straight line, with no gravity around.</p>
@@ -2125,8 +2127,8 @@ astronomy</td>
 </table>
 <h5 id="gravitational-redshift-gravity-slows-time">1. Gravitational
 Redshift (Gravity Slows Time)</h5>
-<p>Because clocks tick slower in stronger gravity, a light wave sent
-upward from the surface of a star or planet gets stretched out as it
+<p>Because clocks tick slower deeper in a gravitational field, a light
+wave sent upward from the surface of a star or planet gets stretched out as it
 climbs to where time runs faster. Stretching a light wave lowers its
 frequency, shifting it slightly toward the red end of the spectrum (a
 <strong>gravitational redshift</strong>).</p>
@@ -2135,8 +2137,8 @@ across a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>22.5</mn><annotation encoding="application/x-tex">22.5</annotation></semantics></math>-meter
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>74</mn><annotation encoding="application/x-tex">74</annotation></semantics></math>-foot)
 tower at Harvard. Today, you use this test every time you open maps on
-your phone: GPS satellites orbit high above Earth where gravity is
-weaker, so their clocks tick faster than clocks on the ground. Without
+your phone: GPS satellites orbit high in Earth’s gravitational
+field, so their clocks tick faster than clocks on the ground. Without
 General Relativity’s clock corrections, GPS locations would drift off by
 more than 10 kilometers (6 miles) every single day.</p>
 <h5 id="bending-of-light-1">2. Bending of Light</h5><figure style="margin:1rem 0;padding:1rem;border:1px solid #41505a;border-radius:.55rem"><img src="Eclipse.png" alt="Solar eclipse" style="display:block;width:100%;height:140px;object-fit:cover;margin-bottom:.6rem"><a href="relativity:light-bending">Expand light-bending experiment</a><figcaption>Chapter example · 1.00 R☉ · 1.75″ <span class="ray-measurement" style="display:block"></span></figcaption></figure>

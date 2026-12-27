@@ -3,6 +3,11 @@ import RelativityPhysics
 import SwiftUI
 
 enum AtlasTopic: String, CaseIterable {
+  case special = "Special relativity"
+  case chase = "Chasing light"
+  case intervals = "Three kinds of interval"
+  case minkowski = "Minkowski spacetime"
+  case rapidity = "Rapidity"
   case equivalence = "Equivalence principle"
   case disk = "Rotating clocks and rods"
   case geometry = "Non-Euclidean geometry"
@@ -12,12 +17,11 @@ enum AtlasTopic: String, CaseIterable {
   case geodesic = "Geodesics"
   case curvature = "Riemann–Christoffel tensor"
   case field = "Gravitational field equations"
+  case inverseSquare = "Inverse-square law"
   case radiation = "Gravity, matter and electromagnetism"
   case redshift = "Gravitational redshift"
   case bending = "Light bending"
   case mercury = "Mercury’s perihelion precession"
-  case minkowski = "Minkowski spacetime"
-  case special = "Special relativity"
   case stress = "Energy–momentum tensor"
 }
 
@@ -79,7 +83,30 @@ extension AtlasTopic {
     case .minkowski: "diamond"
     case .special: "arrow.left.and.right"
     case .stress: "chart.bar"
+    case .chase: "figure.run"
+    case .intervals: "arrow.left.arrow.right"
+    case .rapidity: "angle"
+    case .inverseSquare: "circle.dotted.circle"
     }
+  }
+
+  /// An immersive experiment that shows this idea at full size.
+  var experiment: (title: String, destination: Workspace)? {
+    switch self {
+    case .special: (MotionLab.doorway.rawValue, .motion(.doorway))
+    case .chase: (Lab.train.rawValue, .immersive(.train))
+    case .minkowski, .rapidity: (MotionLab.sky.rawValue, .motion(.sky))
+    case .stress: (MotionLab.lamp.rawValue, .motion(.lamp))
+    case .bending: ("Light bending", .eclipse)
+    case .redshift: (galleryTitle(for: .clocks), .immersive(.clocks))
+    case .mercury: (galleryTitle(for: .orbit), .immersive(.orbit))
+    case .equivalence: (galleryTitle(for: .cloud), .immersive(.cloud))
+    default: nil
+    }
+  }
+
+  var showsSpacetimeDiagram: Bool {
+    [.chase, .intervals, .minkowski, .rapidity].contains(self)
   }
 
   private static let cachedLessons: [AtlasTopic: CurveLesson] = {
@@ -94,6 +121,69 @@ extension AtlasTopic {
 
   private func buildLesson() -> CurveLesson? {
     switch self {
+    case .special:
+      return .init(
+        prompt: "Watch a clock and a ruler fly past. Raise their speed.",
+        reason:
+          "The moving clock ticks slower and the moving ruler is shorter by the same factor, 1/γ. The ruler has not been squashed. Two observers in relative motion disagree about which events happen “now”, so they mark the ruler’s two ends at different moments. The effect is mutual: whoever rides with the ruler finds your clock slow and your ruler short by the same amount.",
+        input: "Relative speed v/c", output: "Fraction of the value at rest",
+        law: "Δτ/Δt = L/L₀ = 1/γ = √(1 − v²/c²)",
+        lawMathML: #"<math display="block"><mrow><mfrac><mrow><mi>Δ</mi><mi>τ</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mi>L</mi><msub><mi>L</mi><mn>0</mn></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>γ</mi></mfrac><mo>=</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>v</mi><mn>2</mn></msup><mo>/</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></msqrt></mrow></math>"#,
+        range: 0...0.99,
+        curves: [("Clock rate and length", { (x: Double) -> Double in 1 / Motion.gamma(x) })])
+    case .chase:
+      return .init(
+        prompt: "Run after a light beam. How fast does it pull away from you?",
+        reason:
+          "From the ground, the gap between runner and light grows at c − v. The runner still measures c. Slow clocks and short rulers alone cannot explain that: at 0.6c they would give 0.625c. The missing piece is “now”. The runner’s synchronized clocks place distant events at different times than the ground’s clocks do, as in the lightning and train experiment. All three effects together give exactly c at every speed.",
+        input: "Runner’s speed v/c", output: "Light’s lead grows at (units of c)",
+        law: "c′ = (c − v)/(1 − v/c) = c",
+        lawMathML: #"<math display="block"><mrow><msup><mi>c</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>c</mi><mo>−</mo><mi>v</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>v</mi><mo>/</mo><mi>c</mi></mrow></mfrac><mo>=</mo><mi>c</mi></mrow></math>"#,
+        range: 0...0.95,
+        curves: [
+          ("Seen from the ground", { (x: Double) -> Double in 1 - x }),
+          ("Slow clocks and short rulers only", { (x: Double) -> Double in Motion.chasedLightWithoutSimultaneity(x) }),
+          ("Runner’s measurement", { (x: Double) -> Double in Motion.chasedLight(x) }),
+        ])
+    case .intervals:
+      return .init(
+        prompt: "Fix two events 5 years apart in time. Move them apart in space.",
+        reason:
+          "The speed of light converts time into distance: one year is worth one light-year. Compare the two separations in the same units. If time wins, the interval is negative, or timelike: an object with mass can visit both events, and its own clock ticks between them. Mass gives objects a timeline. If space wins, the interval is positive, or spacelike: nothing can link the events, and observers can disagree about which came first. At exactly 5 light-years the interval is zero. Light connects two distinct events, and no time of its own passes between them.",
+        input: "Separation in space (light-years)", output: "Interval Δs² (light-years²)",
+        law: "Δs² = Δx² − (cΔt)²",
+        lawMathML: #"<math display="block"><mrow><mi>Δ</mi><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mi>Δ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><msup><mrow><mo>(</mo><mi>c</mi><mspace width="0.1em"/><mi>Δ</mi><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>"#,
+        range: 0...8,
+        curves: [
+          ("Interval", { (x: Double) -> Double in x * x - 25 }), ("Light", { _ in 0 }),
+        ])
+    case .rapidity:
+      return .init(
+        prompt: "Keep adding equal pushes, each measured by whoever is on board.",
+        reason:
+          "A turn through an angle keeps a point on a circle, x² + y² = r². A change of speed keeps an event on a hyperbola, (ct)² − x² = constant, because time and space enter with opposite signs. The angle of that turn is the rapidity η. Rapidities simply add, while speeds do not: 0.6c plus 0.6c makes 0.88c. However large η grows, tanh η stays below one, so no number of pushes reaches c.",
+        input: "Total rapidity η", output: "Speed (units of c)",
+        law: "η = artanh(v/c)     η₁₂ = η₁ + η₂",
+        lawMathML: #"<math display="block"><mrow><mi>η</mi><mo>=</mo><mi>artanh</mi><mrow><mo>(</mo><mi>v</mi><mo>/</mo><mi>c</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1.6em"/><msub><mi>η</mi><mn>12</mn></msub><mo>=</mo><msub><mi>η</mi><mn>1</mn></msub><mo>+</mo><msub><mi>η</mi><mn>2</mn></msub></mrow></math>"#,
+        range: 0...2.5,
+        curves: [
+          ("Actual speed", { (x: Double) -> Double in Motion.speed(rapidity: x) }),
+          ("If speeds simply added", { (x: Double) -> Double in x }),
+          ("Speed of light", { _ in 1 }),
+        ])
+    case .inverseSquare:
+      return .init(
+        prompt: "Walk away from a mass and compare how its pull spreads in spaces with 3 and 4 dimensions.",
+        reason:
+          "Picture field lines leaving a mass. In three-dimensional space they spread over a sphere whose area grows as r², so doubling the distance quarters the pull. This is the everyday limit of Einstein’s equation. In four spatial dimensions the same lines would spread over an area growing as r³. Gravity would fade too fast, and planets nudged off a circular orbit would spiral in or fly away. Time does not count here: the sphere surrounds the mass in space.",
+        input: "Distance (starting distance = 1)", output: "Strength (start = 1)",
+        law: "g ∝ 1/r² in 3 dimensions     g ∝ 1/r³ in 4",
+        lawMathML: #"<math display="block"><mrow><mi>g</mi><mo>⋅</mo><mn>4</mn><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><mtext>constant</mtext><mo>,</mo><mspace width="1.4em"/><mi>g</mi><mo>∝</mo><mfrac><mn>1</mn><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow></math>"#,
+        range: 1...5,
+        curves: [
+          ("3 dimensions", { (x: Double) -> Double in FluxSpreading.strength(distance: x, spatialDimensions: 3) }),
+          ("4 dimensions", { (x: Double) -> Double in FluxSpreading.strength(distance: x, spatialDimensions: 4) }),
+        ])
     case .tensors:
       return .init(
         prompt:
@@ -221,7 +311,7 @@ extension AtlasTopic {
       return .init(
         prompt: "Describe the same pair of events from observers moving at different speeds.",
         reason:
-          "Minkowski combined distance and time into a spacetime interval. Here the original displacement is 3 light-years in 5 years. Boosting mixes the components, while the timelike interval length stays 4 light-years. At v/c = 0.6 both events occur at one location in the boosted frame.",
+          "Minkowski combined distance and time into a spacetime interval. Here the original displacement is 3 light-years in 5 years. Boosting mixes the components, while the timelike interval length stays 4 light-years. At v/c = 0.6 both events occur at one location in the boosted frame, so a clock moving that way reads 4 years between them. That reading is the proper time. Every observer’s version of the later event lies on the same hyperbola.",
         input: "Observer speed v/c", output: "Light-years (ct or x)",
         law: "(cΔτ)² = (cΔt′)² − (Δx′)²",
         lawMathML: #"<math display="block"><mrow><msup><mrow><mo>(</mo><mi>c</mi><mspace width="0.1em"/><mi>Δ</mi><mi>τ</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><mi>c</mi><mspace width="0.1em"/><mi>Δ</mi><msup><mi>t</mi><mo>′</mo></msup><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo>(</mo><mi>Δ</mi><msup><mi>x</mi><mo>′</mo></msup><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>"#,
@@ -252,6 +342,7 @@ extension AtlasTopic {
 }
 struct AtlasView: View {
   @Binding var topic: AtlasTopic
+  let openWorkspace: (Workspace) -> Void
   @State private var fraction = 0.4
   @State private var settings = Settings(progress: 0.45)
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -286,6 +377,10 @@ struct AtlasView: View {
                 ? "Gold marks the fixed physical arrow; the coordinate lines shear around it."
                 : "Gold joins opposite corners of a cell formed by the two unit basis vectors."
             ).font(.caption).foregroundStyle(.secondary)
+          } else if topic.showsSpacetimeDiagram {
+            SpacetimeDiagram(topic: topic, parameter: x)
+            Text(SpacetimeDiagram.caption(for: topic, parameter: x))
+              .font(.caption).foregroundStyle(.secondary)
           }
           Chart {
             ForEach(item.sampled.indices, id: \.self) { j in
@@ -316,16 +411,127 @@ struct AtlasView: View {
           }
           MathEquationView(item.lawMathML, accessibleText: item.law)
           Text(item.reason)
+          if topic == .special {
+            Text("Compare the platform and the train").font(.title2)
+              .accessibilityAddTraits(.isHeader)
+            instrument(.train)
+          }
         } else if topic == .equivalence {
           Studio(page: .intuition).frame(minHeight: 520)
         } else {
-          let lab: Lab = topic == .mercury ? .orbit : topic == .redshift ? .clocks : .train
-          Text(lab.explanation)
-          Instrument(lab: lab, s: $settings)
-          Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
+          instrument(topic == .mercury ? .orbit : .clocks)
+        }
+        if let experiment = topic.experiment {
+          Button {
+            openWorkspace(experiment.destination)
+          } label: {
+            Label("Open experiment · " + experiment.title, systemImage: "arrow.up.forward.app")
+          }.glassNavigationButton()
         }
       }.padding(isCompact ? 16 : 28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
     }
+  }
+}
+
+extension AtlasView {
+  @ViewBuilder private func instrument(_ lab: Lab) -> some View {
+    Text(lab.explanation)
+    Instrument(lab: lab, s: $settings)
+    Slider(value: $settings.progress, in: 0...1) { Text("Experiment time") }
+  }
+}
+
+/// Space runs across and time runs up, in the same units, so light travels at 45°.
+private struct SpacetimeDiagram: View {
+  let topic: AtlasTopic
+  let parameter: Double
+
+  static func caption(for topic: AtlasTopic, parameter: Double) -> String {
+    switch topic {
+    case .chase:
+      "Ground’s view. The red runner never catches the yellow light. The white line is the runner’s “now”."
+    case .intervals:
+      parameter < 4.995
+        ? "Timelike: the second event lies inside the light cone."
+        : parameter > 5.005
+          ? "Spacelike: the second event lies outside the light cone."
+          : "Lightlike: the second event lies exactly on the light cone."
+    case .minkowski:
+      "The later event slides along the hyperbola as the observer’s speed changes."
+    default:
+      "The time and space axes close like scissors toward the light line, and never reach it."
+    }
+  }
+
+  var body: some View {
+    Canvas { context, size in
+      let extent = topic == .rapidity || topic == .chase ? 1.3 : 8.6
+      let height = size.height - 40
+      let scale = min(height / extent, size.width / (2.1 * extent))
+      let origin = CGPoint(x: size.width / 2, y: size.height - 22)
+      let light = Color.yellow
+      func point(_ x: Double, _ t: Double) -> CGPoint {
+        CGPoint(x: origin.x + x * scale, y: origin.y - t * scale)
+      }
+      context.drawLine(from: point(-extent, 0), to: point(extent, 0), color: .white.opacity(0.3), width: 1)
+      context.drawLine(from: point(0, 0), to: point(0, extent), color: .white.opacity(0.3), width: 1)
+      context.drawLabel("time", at: CGPoint(x: origin.x + 7, y: 12), color: .secondary)
+      context.drawLabel(
+        "space", at: CGPoint(x: origin.x + extent * scale, y: origin.y + 12), color: .secondary,
+        anchor: .trailing)
+      for sign in [-1.0, 1.0] {
+        context.drawLine(
+          from: point(0, 0), to: point(sign * extent, extent), color: light.opacity(0.55),
+          width: 1.2, dash: [5, 5])
+      }
+      switch topic {
+      case .chase:
+        context.drawLine(from: point(0, 0), to: point(1.2, 1.2), color: light, width: 2.5)
+        context.drawLine(from: point(0, 0), to: point(parameter * 1.2, 1.2), color: amber, width: 2.5)
+        // Events the runner calls simultaneous with the runner's position at ground time 0.6.
+        let x = parameter * 0.6
+        let meets = (0.6 - parameter * x) / (1 - parameter)
+        context.drawLine(
+          from: point(x, 0.6), to: point(min(extent, meets), 0.6 + parameter * (min(extent, meets) - x)),
+          color: .white, width: 1.5, dash: [4, 4])
+        context.drawDot(at: point(x, 0.6), radius: 5, color: amber)
+        if meets <= extent { context.drawDot(at: point(meets, meets), radius: 5, color: light) }
+      case .rapidity:
+        let beta = Motion.speed(rapidity: parameter)
+        for (index, end) in [(beta * extent, extent), (extent, beta * extent)].enumerated() {
+          context.drawLine(
+            from: point(0, 0), to: point(end.0, end.1), color: index == 0 ? amber : aqua, width: 3)
+        }
+        drawHyperbola(context, radius: 0.5, extent: extent, point: point)
+        let gamma = Motion.gamma(beta)
+        if 0.5 * gamma <= extent {
+          context.drawDot(at: point(0.5 * gamma * beta, 0.5 * gamma), radius: 5, color: amber)
+        }
+      case .minkowski:
+        drawHyperbola(context, radius: 4, extent: extent, point: point)
+        let event = Event(3, 5).boosted(parameter)
+        context.drawLine(from: point(0, 0), to: point(event.x, event.t), color: amber, width: 2.5)
+        context.drawDot(at: point(event.x, event.t), radius: 6, color: amber)
+      default:
+        let color: Color = abs(parameter - 5) < 0.005 ? light : parameter < 5 ? aqua : amber
+        context.drawLine(from: point(0, 0), to: point(parameter, 5), color: color, width: 2.5)
+        context.drawDot(at: point(parameter, 5), radius: 6, color: color)
+      }
+      context.drawDot(at: point(0, 0), radius: 4, color: .white)
+    }.frame(height: 230).labDiagramSurface().accessibilityHidden(true)
+  }
+
+  private func drawHyperbola(
+    _ context: GraphicsContext, radius: Double, extent: Double, point: (Double, Double) -> CGPoint
+  ) {
+    let edge = sqrt(extent * extent - radius * radius)
+    var path = Path()
+    for step in 0...80 {
+      let x = edge * (Double(step) / 40 - 1)
+      let next = point(x, hypot(radius, x))
+      if step == 0 { path.move(to: next) } else { path.addLine(to: next) }
+    }
+    context.stroke(path, with: .color(.white.opacity(0.55)), lineWidth: 1.3)
   }
 }
 

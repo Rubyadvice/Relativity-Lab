@@ -45,8 +45,44 @@ struct ExperimentGallery: View {
     [
       ChapterOverview(
         number: 1,
-        shortTitle: "1 · Equivalence",
-        title: "Chapter 1: The Equivalence Leap",
+        shortTitle: "1 · Motion",
+        title: "Chapter 1: Space and Time Trade Places",
+        summary: "Starts before gravity, with observers who simply move. Light keeps one speed for all of them, so their rulers, clocks and sense of “now” have to give way instead.",
+        principles: [
+          ChapterPrinciple(
+            id: "exchange-rate",
+            title: "The Exchange Rate",
+            quote: "The speed of light is less a speed limit than an exchange rate: how much space one second is worth.",
+            icon: "arrow.left.arrow.right",
+            destination: .atlasTopic(.intervals)
+          ),
+          ChapterPrinciple(
+            id: "chasing-light",
+            title: "Chasing Light",
+            quote: "Run after a light beam as fast as you like; it still leaves you behind at the full speed of light.",
+            icon: "figure.run",
+            destination: .atlasTopic(.chase)
+          ),
+          ChapterPrinciple(
+            id: "turning-in-spacetime",
+            title: "Turning in Spacetime",
+            quote: "Turn a couch and it fits the doorway. Change speed and you turn through time, so lengths shrink with nothing crushed.",
+            icon: "sofa",
+            destination: .motion(.doorway)
+          ),
+          ChapterPrinciple(
+            id: "proper-time",
+            title: "Proper Time",
+            quote: "Mass gives objects a timeline. Light has a beginning and an end, with no time of its own between them.",
+            icon: "clock",
+            destination: .atlasTopic(.minkowski)
+          ),
+        ]
+      ),
+      ChapterOverview(
+        number: 2,
+        shortTitle: "2 · Equivalence",
+        title: "Chapter 2: The Equivalence Leap",
         summary: "Starts with Galileo’s falling-object puzzle and builds to Einstein’s breakthrough: gravity and acceleration are locally identical, leaving no observer with a privileged seat.",
         principles: [
           ChapterPrinciple(
@@ -73,9 +109,9 @@ struct ExperimentGallery: View {
         ]
       ),
       ChapterOverview(
-        number: 2,
-        shortTitle: "2 · Geometry",
-        title: "Chapter 2: The Geometry of Spacetime",
+        number: 3,
+        shortTitle: "3 · Geometry",
+        title: "Chapter 3: The Geometry of Spacetime",
         summary: "Follows the consequences of equivalence: if gravity warps rulers and clocks, flat geometry breaks down, coordinates become arbitrary labels, and spacetime itself becomes a dynamic participant.",
         principles: [
           ChapterPrinciple(
@@ -109,9 +145,9 @@ struct ExperimentGallery: View {
         ]
       ),
       ChapterOverview(
-        number: 3,
-        shortTitle: "3 · Curvature",
-        title: "Chapter 3: Motion, Light, and True Curvature",
+        number: 4,
+        shortTitle: "4 · Curvature",
+        title: "Chapter 4: Motion, Light, and True Curvature",
         summary: "Shows how planets, light beams, and the rest of physics behave inside curved spacetime—and how to tell genuine curvature apart from a mere change of coordinates.",
         principles: [
           ChapterPrinciple(
@@ -145,9 +181,9 @@ struct ExperimentGallery: View {
         ]
       ),
       ChapterOverview(
-        number: 4,
-        shortTitle: "4 · Field Equations",
-        title: "Chapter 4: The Field Equations and the Return to Newton",
+        number: 5,
+        shortTitle: "5 · Field Equations",
+        title: "Chapter 5: The Field Equations and the Return to Newton",
         summary: "Closes the loop by asking what bends spacetime in the first place, how Einstein’s equations lock in conservation automatically, and how everyday Newtonian gravity emerges from warped time.",
         principles: [
           ChapterPrinciple(
@@ -184,49 +220,46 @@ struct ExperimentGallery: View {
   }
 
   private struct ExperimentCard: Identifiable {
-    let step: Int
     let title: String
-    let icon: String
     let takeaway: String
     let action: () -> Void
 
-    var id: Int { step }
+    var id: String { title }
   }
 
-  private var cards: [ExperimentCard] {
+  private var motionCards: [ExperimentCard] {
     [
       ExperimentCard(
-        step: 1,
         title: galleryTitle(for: .train),
-        icon: Lab.train.icon,
         takeaway: "There is no such thing as universal “now”",
         action: { openExperiment(.train) }
-      ),
+      )
+    ]
+      + MotionLab.allCases.map { lab in
+        ExperimentCard(
+          title: lab.rawValue, takeaway: lab.takeaway, action: { openWorkspace(.motion(lab)) })
+      }
+  }
+
+  private var gravityCards: [ExperimentCard] {
+    [
       ExperimentCard(
-        step: 2,
         title: galleryTitle(for: .cloud),
-        icon: Lab.cloud.icon,
         takeaway: "Gravity isn’t a force — it’s a shape",
         action: { openExperiment(.cloud) }
       ),
       ExperimentCard(
-        step: 3,
         title: "Light bending",
-        icon: "sun.horizon",
         takeaway: "Space and time bend light equally",
         action: openEclipse
       ),
       ExperimentCard(
-        step: 4,
         title: galleryTitle(for: .clocks),
-        icon: Lab.clocks.icon,
         takeaway: "Time dilation is the color red",
         action: { openExperiment(.clocks) }
       ),
       ExperimentCard(
-        step: 5,
         title: galleryTitle(for: .orbit),
-        icon: Lab.orbit.icon,
         takeaway: "Even orbits can orbit",
         action: { openExperiment(.orbit) }
       ),
@@ -278,34 +311,20 @@ struct ExperimentGallery: View {
               }
             }
 
-            Text("Immersive Experiments")
-              .font(.title2.weight(.semibold))
-              .accessibilityAddTraits(.isHeader)
-          }
-
-          if isCompact {
-            VStack(spacing: 16) {
-              ForEach(cards) { card in
-                ExperimentTileView(card: card)
+            VStack(alignment: .leading, spacing: 6) {
+              Text("Immersive Experiments")
+                .font(.title2.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+              if !reduceMotion {
+                Text("Pull a card and it shortens along its motion, as fast things do.")
+                  .font(.callout)
+                  .foregroundStyle(.secondary)
               }
             }
-          } else {
-            VStack(spacing: 18) {
-              HStack(alignment: .top, spacing: 18) {
-                ForEach(cards.prefix(3)) { card in
-                  ExperimentTileView(card: card)
-                }
-              }
-              .fixedSize(horizontal: false, vertical: true)
-
-              HStack(alignment: .top, spacing: 18) {
-                ForEach(cards.dropFirst(3)) { card in
-                  ExperimentTileView(card: card, featured: true)
-                }
-              }
-              .fixedSize(horizontal: false, vertical: true)
-            }
           }
+
+          cardGroup("Motion", motionCards, firstRow: 3)
+          cardGroup("Gravity", gravityCards, firstRow: 2)
 
           if close == nil {
             conceptualRoadmap
@@ -329,6 +348,31 @@ struct ExperimentGallery: View {
     .accessibilityElement(children: .contain)
   }
 
+  @ViewBuilder private func cardGroup(
+    _ title: String, _ cards: [ExperimentCard], firstRow: Int
+  ) -> some View {
+    VStack(alignment: .leading, spacing: isCompact ? 14 : 16) {
+      Text(title)
+        .font(.headline)
+        .foregroundStyle(.secondary)
+        .accessibilityAddTraits(.isHeader)
+      if isCompact {
+        VStack(spacing: 16) {
+          ForEach(cards) { ExperimentTileView(card: $0) }
+        }
+      } else {
+        VStack(spacing: 18) {
+          ForEach([cards.prefix(firstRow), cards.dropFirst(firstRow)], id: \.startIndex) { row in
+            HStack(alignment: .top, spacing: 18) {
+              ForEach(row) { ExperimentTileView(card: $0, featured: row.count < 3) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      }
+    }
+  }
+
   private func module(_ title: String, _ icon: String, _ workspace: Workspace) -> some View {
     LiquidGlassModuleButton(title: title, icon: icon) {
       openWorkspace(workspace)
@@ -343,7 +387,7 @@ struct ExperimentGallery: View {
           .font(.system(size: isCompact ? 26 : 34, weight: .semibold, design: .default))
           .tracking(-0.5)
           .accessibilityAddTraits(.isHeader)
-        Text("Four chapters of ideas — select any principle to jump straight to its interactive section.")
+        Text("Five chapters of ideas — select any principle to jump straight to its interactive section.")
           .font(isCompact ? .callout : .body)
           .foregroundStyle(.white.opacity(0.72))
       }
@@ -474,8 +518,13 @@ struct ExperimentGallery: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var pull = LorentzPull()
+
     var body: some View {
-      Button(action: card.action) {
+      Button {
+        // A pull that ends over the card should not also open it.
+        if !pull.isPulled { card.action() }
+      } label: {
         VStack(alignment: .leading, spacing: 10) {
           Text(card.title)
             .font(.system(size: featured ? 26 : 23, weight: .semibold, design: .default))
@@ -503,6 +552,8 @@ struct ExperimentGallery: View {
       .scaleEffect(hovered && !reduceMotion ? 1.015 : 1.0)
       .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: hovered)
       .onHover { hovered = $0 }
+      .lorentzPull($pull)
+      .zIndex(pull.isRaised ? 1 : 0)
       .accessibilityLabel(card.title)
       .accessibilityHint(card.takeaway)
     }

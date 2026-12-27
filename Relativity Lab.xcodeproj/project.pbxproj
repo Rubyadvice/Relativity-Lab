@@ -11,6 +11,8 @@
 		0933C66268E017374B2D2228 /* Origins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9D2A535A9403ECAB9F2D45 /* Origins.swift */; };
 		0B3D8F5C10EC5C7E5F1DBC71 /* ImmersiveTrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */; };
 		0C4BD3C3DF094B6EDD4F1244 /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
+		0E4847322469E13346B04217 /* ImmersiveWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24E60271CBF5A71199C2E74 /* ImmersiveWire.swift */; };
+		16A8000FA83F6E93590027C4 /* ImmersiveLamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675EE381EB65627745BA8957 /* ImmersiveLamp.swift */; };
 		18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4475FA53581631C5082DD49B /* ExplanationReader.swift */; };
 		20559EAE0213B7BFD9373DC2 /* ImmersiveExperiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171063A053542BA96C981265 /* ImmersiveExperiment.swift */; };
 		22DF47FDD653611F07FF6736 /* Embankment.png in Resources */ = {isa = PBXBuildFile; fileRef = 343604BA554B8E97D7279FD9 /* Embankment.png */; };
@@ -27,6 +29,7 @@
 		3C26685277C1137BED9D384F /* Explanation.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 3494ED7410359BA72798CA96 /* Explanation.pdf */; };
 		41572FB863BBA2A17B1085F9 /* RedshiftEarth.png in Resources */ = {isa = PBXBuildFile; fileRef = 5A602F64F4015468463EACE5 /* RedshiftEarth.png */; };
 		44FE6D413E4EB172499C5F28 /* ImmersiveExperiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171063A053542BA96C981265 /* ImmersiveExperiment.swift */; };
+		4B4E819EDFC092EE6F497FCF /* ImmersiveDoorway.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6AF9200FD27E150C3078AE /* ImmersiveDoorway.swift */; };
 		54F32EA2EEF1455128877F36 /* RedshiftEarth.png in Resources */ = {isa = PBXBuildFile; fileRef = 5A602F64F4015468463EACE5 /* RedshiftEarth.png */; };
 		5A34A85CBC2377485EA5284E /* RelativityPhysicsiOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ACE528FDC42DBDCB5B29E176 /* RelativityPhysicsiOS.framework */; };
 		66704D5ED27AD3E743A167D9 /* MercuryPlanet.png in Resources */ = {isa = PBXBuildFile; fileRef = 8493933208A8B7EBEBFEE8C6 /* MercuryPlanet.png */; };
@@ -40,34 +43,46 @@
 		77B42A7134BE578D503C5D6A /* RelativityPhysics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; };
 		7D1F6359B2D508679BFADE6A /* RelativityPhysicsiOS.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = ACE528FDC42DBDCB5B29E176 /* RelativityPhysicsiOS.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		807D8F079BAB79D260E23F50 /* MercuryStarfield.png in Resources */ = {isa = PBXBuildFile; fileRef = DD926B3A99805D3271EAE0D6 /* MercuryStarfield.png */; };
+		8273620607BCB77332AB1134 /* ImmersiveSky.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F392652472D40766DA9A3F2 /* ImmersiveSky.swift */; };
 		828F31DF8B3D39A9F7F7FB5C /* ImmersiveMercury.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6876DE76A6029B8BC71A684 /* ImmersiveMercury.swift */; };
 		85789CE138191CC1227EED05 /* ImmersiveRedshift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A6170B771D2B591832859DD /* ImmersiveRedshift.swift */; };
 		895B90CB852E0E7EAABE887B /* RedshiftNeutronStar.png in Resources */ = {isa = PBXBuildFile; fileRef = 277B47B2D1DC9F114484ED63 /* RedshiftNeutronStar.png */; };
 		8B35612495C8F85D0E28C2B3 /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		8B96A3F518EEE22654880083 /* SpecialRelativity.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD5559B5522E66389D09845 /* SpecialRelativity.swift */; };
 		8F04B3500E0D3034BC1F8ADA /* TrainCarriage.png in Resources */ = {isa = PBXBuildFile; fileRef = FBFB84224900739ED7C58376 /* TrainCarriage.png */; };
 		8F51F2715013B222C4A23DC3 /* MercurySun.png in Resources */ = {isa = PBXBuildFile; fileRef = 3370F4448A2BA2330B71EAE4 /* MercurySun.png */; };
 		918B891588FB38BAAA9BDF86 /* ImmersiveCabin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */; };
 		92E0A4CB5862183BF1777F9B /* ImmersiveMercury.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6876DE76A6029B8BC71A684 /* ImmersiveMercury.swift */; };
 		99F296BDBD36EB343856F9ED /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE2766B3A12C5DCDA3235DB /* Studio.swift */; };
+		9A18727D8B3BB8EFD6CD0943 /* SpecialRelativity.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD5559B5522E66389D09845 /* SpecialRelativity.swift */; };
+		9C1B623FE9BF8EACA4DF3A90 /* ImmersiveDoorway.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6AF9200FD27E150C3078AE /* ImmersiveDoorway.swift */; };
 		9C771EFD315711B11C08CD10 /* Embankment.png in Resources */ = {isa = PBXBuildFile; fileRef = 343604BA554B8E97D7279FD9 /* Embankment.png */; };
 		9DAEDBA7382E684135365582 /* ImmersiveRedshift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A6170B771D2B591832859DD /* ImmersiveRedshift.swift */; };
+		A0D3AB6868F9BF8BABB978A6 /* LorentzMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E1EF15EC81D0358D65D49 /* LorentzMotion.swift */; };
 		A2DADB832608335BEBFB113C /* RelativityPhysics.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A35573F689E63E33A3811071 /* Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7736CD707D5D2F9BC40F57 /* Physics.swift */; };
+		A5824111AD332D2C6E1153B6 /* ImmersiveWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24E60271CBF5A71199C2E74 /* ImmersiveWire.swift */; };
+		A73D801345B58858866A0272 /* BeyondEinstein.swift in Sources */ = {isa = PBXBuildFile; fileRef = D817116EB94830B12A3462B4 /* BeyondEinstein.swift */; };
 		AC74041DA59A5900A2F7DBA6 /* ImmersiveTrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */; };
+		AD8C4A3D5337E32CF96C0F66 /* MotionLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D28F4927C6D3CDA5B19ED0 /* MotionLab.swift */; };
 		ADCBB7E3D26A395097EAAFED /* ExplanationReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4475FA53581631C5082DD49B /* ExplanationReader.swift */; };
 		AEE9BE18D725B55693E98CD8 /* LabUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */; };
 		B4E23800D1AC4175C38F8F8E /* ExperimentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1AC0D6A2BD82639D1609C84 /* ExperimentGallery.swift */; };
 		B90AEA427C3438CFBE97BF1F /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3608043E458C945995067898 /* Platform.swift */; };
+		BA84F5A48D9F23F6382B5421 /* LorentzMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E1EF15EC81D0358D65D49 /* LorentzMotion.swift */; };
 		BDAB7E39312438E75DAEAAC9 /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
 		BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9D2A535A9403ECAB9F2D45 /* Origins.swift */; };
 		C1000F0B814507EBDC55641C /* LabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBA499D0A5B041AEE021901 /* LabApp.swift */; };
+		C14BDE8B399BD87DC6B6AEE8 /* ImmersiveLamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675EE381EB65627745BA8957 /* ImmersiveLamp.swift */; };
 		C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF09667BCDFA34D0495EEDED /* Atlas.swift */; };
 		CC509B8CB3207907B84D4841 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 689AE2F7B496D8CE55D7F785 /* Assets.xcassets */; };
 		CC9BBA40E861A75158AD9ED0 /* Cabin.png in Resources */ = {isa = PBXBuildFile; fileRef = 0A1B66476A899F8332FBC826 /* Cabin.png */; };
 		CDE6CDDCFFEA09CE82991919 /* ExperimentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1AC0D6A2BD82639D1609C84 /* ExperimentGallery.swift */; };
+		D45876A057D2EEDC5380363A /* MotionLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D28F4927C6D3CDA5B19ED0 /* MotionLab.swift */; };
 		D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */; };
 		DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4117264D0375D63E53CA4C1C /* Content.swift */; };
 		DD272C1F8AA1D0DC17FC6027 /* MathEquationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */; };
+		E329F3D92D0A350672A74B3A /* ImmersiveSky.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F392652472D40766DA9A3F2 /* ImmersiveSky.swift */; };
 		E372E0EC644CC0A7691EEAD0 /* Explanation.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 3494ED7410359BA72798CA96 /* Explanation.pdf */; };
 		E8CA94D764D929B5592E43EB /* References in Resources */ = {isa = PBXBuildFile; fileRef = 825132FF9A3D51ADC1837E61 /* References */; };
 		EA83EF204777B405E07BBF85 /* Explanation.html in Resources */ = {isa = PBXBuildFile; fileRef = 38102A49802D24B6893152F9 /* Explanation.html */; };
@@ -82,6 +97,7 @@
 		F8C1DB19090C06908D0E356E /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE2766B3A12C5DCDA3235DB /* Studio.swift */; };
 		F96406C80CE28D4FA692B4F5 /* ImmersiveCabin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */; };
 		FCD656E320A9C950817C5C54 /* GlassSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F515036ED48BB4890EA068 /* GlassSelection.swift */; };
+		FEFA7CD632EAD6743079B9BF /* BeyondEinstein.swift in Sources */ = {isa = PBXBuildFile; fileRef = D817116EB94830B12A3462B4 /* BeyondEinstein.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -171,6 +187,7 @@
 
 /* Begin PBXFileReference section */
 		0A1B66476A899F8332FBC826 /* Cabin.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Cabin.png; sourceTree = "<group>"; };
+		0B6AF9200FD27E150C3078AE /* ImmersiveDoorway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveDoorway.swift; sourceTree = "<group>"; };
 		0BFFDBD1F93A6C3C2117B1D3 /* LabUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabUITests.swift; sourceTree = "<group>"; };
 		0D61767E6F74DE9BF333AA0D /* Instrument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Instrument.swift; sourceTree = "<group>"; };
 		171063A053542BA96C981265 /* ImmersiveExperiment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveExperiment.swift; sourceTree = "<group>"; };
@@ -188,11 +205,13 @@
 		4117264D0375D63E53CA4C1C /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
 		4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CosmicBackdrop.swift; sourceTree = "<group>"; };
 		4475FA53581631C5082DD49B /* ExplanationReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplanationReader.swift; sourceTree = "<group>"; };
+		4F392652472D40766DA9A3F2 /* ImmersiveSky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveSky.swift; sourceTree = "<group>"; };
 		56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathEquationView.swift; sourceTree = "<group>"; };
 		5A602F64F4015468463EACE5 /* RedshiftEarth.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = RedshiftEarth.png; sourceTree = "<group>"; };
 		5B509D28F054518ACC7E6BAC /* RelativityPhysics.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RelativityPhysics.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveCabin.swift; sourceTree = "<group>"; };
 		62529D1B17656E01B1576CE5 /* PhysicsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhysicsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		675EE381EB65627745BA8957 /* ImmersiveLamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveLamp.swift; sourceTree = "<group>"; };
 		689AE2F7B496D8CE55D7F785 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6E9D2A535A9403ECAB9F2D45 /* Origins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origins.swift; sourceTree = "<group>"; };
 		74F515036ED48BB4890EA068 /* GlassSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSelection.swift; sourceTree = "<group>"; };
@@ -205,9 +224,14 @@
 		C6876DE76A6029B8BC71A684 /* ImmersiveMercury.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveMercury.swift; sourceTree = "<group>"; };
 		CFE2766B3A12C5DCDA3235DB /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
 		D6E603586CAE1CAA93D78BD1 /* Eclipse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Eclipse.swift; sourceTree = "<group>"; };
+		D817116EB94830B12A3462B4 /* BeyondEinstein.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondEinstein.swift; sourceTree = "<group>"; };
 		D8A3EB2BA4F74FBD096E2FEE /* PhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhysicsTests.swift; sourceTree = "<group>"; };
 		DAFBB6370795DCE0CDF57864 /* PhysicsTests_iOS.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PhysicsTests_iOS.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD926B3A99805D3271EAE0D6 /* MercuryStarfield.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MercuryStarfield.png; sourceTree = "<group>"; };
+		DDD5559B5522E66389D09845 /* SpecialRelativity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecialRelativity.swift; sourceTree = "<group>"; };
+		E11E1EF15EC81D0358D65D49 /* LorentzMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LorentzMotion.swift; sourceTree = "<group>"; };
+		E24E60271CBF5A71199C2E74 /* ImmersiveWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveWire.swift; sourceTree = "<group>"; };
+		E5D28F4927C6D3CDA5B19ED0 /* MotionLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionLab.swift; sourceTree = "<group>"; };
 		EB5E01F7D29AA166B7D785A4 /* RelativityLabIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = RelativityLabIcon.icns; sourceTree = "<group>"; };
 		EF09667BCDFA34D0495EEDED /* Atlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atlas.swift; sourceTree = "<group>"; };
 		F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveTrain.swift; sourceTree = "<group>"; };
@@ -268,6 +292,7 @@
 			isa = PBXGroup;
 			children = (
 				7F7736CD707D5D2F9BC40F57 /* Physics.swift */,
+				DDD5559B5522E66389D09845 /* SpecialRelativity.swift */,
 			);
 			path = Physics;
 			sourceTree = "<group>";
@@ -305,6 +330,7 @@
 			children = (
 				689AE2F7B496D8CE55D7F785 /* Assets.xcassets */,
 				EF09667BCDFA34D0495EEDED /* Atlas.swift */,
+				D817116EB94830B12A3462B4 /* BeyondEinstein.swift */,
 				0A1B66476A899F8332FBC826 /* Cabin.png */,
 				4117264D0375D63E53CA4C1C /* Content.swift */,
 				4201D19A661BF0B9A62ADB3A /* CosmicBackdrop.swift */,
@@ -317,16 +343,22 @@
 				4475FA53581631C5082DD49B /* ExplanationReader.swift */,
 				74F515036ED48BB4890EA068 /* GlassSelection.swift */,
 				60501E61CBA61D9B74301681 /* ImmersiveCabin.swift */,
+				0B6AF9200FD27E150C3078AE /* ImmersiveDoorway.swift */,
 				171063A053542BA96C981265 /* ImmersiveExperiment.swift */,
+				675EE381EB65627745BA8957 /* ImmersiveLamp.swift */,
 				C6876DE76A6029B8BC71A684 /* ImmersiveMercury.swift */,
 				2A6170B771D2B591832859DD /* ImmersiveRedshift.swift */,
+				4F392652472D40766DA9A3F2 /* ImmersiveSky.swift */,
 				F58478BF78509B1F6B371ED1 /* ImmersiveTrain.swift */,
+				E24E60271CBF5A71199C2E74 /* ImmersiveWire.swift */,
 				0D61767E6F74DE9BF333AA0D /* Instrument.swift */,
 				3DBA499D0A5B041AEE021901 /* LabApp.swift */,
+				E11E1EF15EC81D0358D65D49 /* LorentzMotion.swift */,
 				56EAD65BDC72A818F40FDD0C /* MathEquationView.swift */,
 				8493933208A8B7EBEBFEE8C6 /* MercuryPlanet.png */,
 				DD926B3A99805D3271EAE0D6 /* MercuryStarfield.png */,
 				3370F4448A2BA2330B71EAE4 /* MercurySun.png */,
+				E5D28F4927C6D3CDA5B19ED0 /* MotionLab.swift */,
 				6E9D2A535A9403ECAB9F2D45 /* Origins.swift */,
 				3608043E458C945995067898 /* Platform.swift */,
 				5A602F64F4015468463EACE5 /* RedshiftEarth.png */,
@@ -579,6 +611,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3BBECA942F2BA089BDE183E /* Physics.swift in Sources */,
+				9A18727D8B3BB8EFD6CD0943 /* SpecialRelativity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -595,6 +628,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C55F12DECFA5460A077CC56A /* Atlas.swift in Sources */,
+				A73D801345B58858866A0272 /* BeyondEinstein.swift in Sources */,
 				DAA26E6E6B2AAAFDAFA22FCE /* Content.swift in Sources */,
 				2D668B157569D6F03FB737FF /* CosmicBackdrop.swift in Sources */,
 				D636372B34F8A1CBDDB299C6 /* Eclipse.swift in Sources */,
@@ -602,13 +636,19 @@
 				18D06EE73139D0AE7D37E093 /* ExplanationReader.swift in Sources */,
 				FCD656E320A9C950817C5C54 /* GlassSelection.swift in Sources */,
 				F96406C80CE28D4FA692B4F5 /* ImmersiveCabin.swift in Sources */,
+				9C1B623FE9BF8EACA4DF3A90 /* ImmersiveDoorway.swift in Sources */,
 				44FE6D413E4EB172499C5F28 /* ImmersiveExperiment.swift in Sources */,
+				C14BDE8B399BD87DC6B6AEE8 /* ImmersiveLamp.swift in Sources */,
 				92E0A4CB5862183BF1777F9B /* ImmersiveMercury.swift in Sources */,
 				85789CE138191CC1227EED05 /* ImmersiveRedshift.swift in Sources */,
+				E329F3D92D0A350672A74B3A /* ImmersiveSky.swift in Sources */,
 				AC74041DA59A5900A2F7DBA6 /* ImmersiveTrain.swift in Sources */,
+				A5824111AD332D2C6E1153B6 /* ImmersiveWire.swift in Sources */,
 				3148DB6836E6E0E2D3454702 /* Instrument.swift in Sources */,
 				C1000F0B814507EBDC55641C /* LabApp.swift in Sources */,
+				A0D3AB6868F9BF8BABB978A6 /* LorentzMotion.swift in Sources */,
 				EDDB35A5AF3AC641015CE4D9 /* MathEquationView.swift in Sources */,
+				AD8C4A3D5337E32CF96C0F66 /* MotionLab.swift in Sources */,
 				BF65EAC1CE73A72980242BCE /* Origins.swift in Sources */,
 				F1B6665390A7930410AC8CF0 /* Platform.swift in Sources */,
 				99F296BDBD36EB343856F9ED /* Studio.swift in Sources */,
@@ -620,6 +660,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F31EEA83BE4AF713BA7AC074 /* Atlas.swift in Sources */,
+				FEFA7CD632EAD6743079B9BF /* BeyondEinstein.swift in Sources */,
 				0C4BD3C3DF094B6EDD4F1244 /* Content.swift in Sources */,
 				360E880517679A3670F81C61 /* CosmicBackdrop.swift in Sources */,
 				2435D33DAC40170E67F83EB4 /* Eclipse.swift in Sources */,
@@ -627,13 +668,19 @@
 				ADCBB7E3D26A395097EAAFED /* ExplanationReader.swift in Sources */,
 				315F83C7F2B65FB670CFD9B9 /* GlassSelection.swift in Sources */,
 				918B891588FB38BAAA9BDF86 /* ImmersiveCabin.swift in Sources */,
+				4B4E819EDFC092EE6F497FCF /* ImmersiveDoorway.swift in Sources */,
 				20559EAE0213B7BFD9373DC2 /* ImmersiveExperiment.swift in Sources */,
+				16A8000FA83F6E93590027C4 /* ImmersiveLamp.swift in Sources */,
 				828F31DF8B3D39A9F7F7FB5C /* ImmersiveMercury.swift in Sources */,
 				9DAEDBA7382E684135365582 /* ImmersiveRedshift.swift in Sources */,
+				8273620607BCB77332AB1134 /* ImmersiveSky.swift in Sources */,
 				0B3D8F5C10EC5C7E5F1DBC71 /* ImmersiveTrain.swift in Sources */,
+				0E4847322469E13346B04217 /* ImmersiveWire.swift in Sources */,
 				079A01131E9582AADC630567 /* Instrument.swift in Sources */,
 				6823645480D7D74F9F3D90C2 /* LabApp.swift in Sources */,
+				BA84F5A48D9F23F6382B5421 /* LorentzMotion.swift in Sources */,
 				DD272C1F8AA1D0DC17FC6027 /* MathEquationView.swift in Sources */,
+				D45876A057D2EEDC5380363A /* MotionLab.swift in Sources */,
 				0933C66268E017374B2D2228 /* Origins.swift in Sources */,
 				B90AEA427C3438CFBE97BF1F /* Platform.swift in Sources */,
 				F8C1DB19090C06908D0E356E /* Studio.swift in Sources */,
@@ -645,6 +692,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A35573F689E63E33A3811071 /* Physics.swift in Sources */,
+				8B96A3F518EEE22654880083 /* SpecialRelativity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

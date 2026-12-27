@@ -5,12 +5,14 @@ enum Perspective: String, CaseIterable {
   case overview = "Mathematical overview"
   case derivation = "Derivation from scratch"
   case history = "Historical evolution"
+  case beyond = "Beyond Einstein"
   var icon: String {
     switch self {
     case .intuition: "lightbulb"
     case .overview: "function"
     case .derivation: "pencil.and.outline"
     case .history: "calendar"
+    case .beyond: "circle.hexagongrid"
     }
   }
 }
@@ -207,6 +209,8 @@ struct Studio: View {
               string:
                 "https://www.einstein.caltech.edu/news/one-hundred-years-of-einsteins-field-equations-and-of-the-explanation-of-mercurys-perihelion"
             )!)
+        case .beyond:
+          BeyondEinstein()
         }
       }.padding(isCompact ? 16 : 28).frame(maxWidth: 816, alignment: .leading).frame(maxWidth: .infinity)
     }.frame(maxWidth: .infinity, alignment: .leading)

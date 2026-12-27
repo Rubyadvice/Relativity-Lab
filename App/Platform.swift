@@ -99,3 +99,49 @@ extension View {
     #endif
   }
 }
+
+#if os(iOS)
+  /// A one-finger drag that begins only along `axis`, so an enclosing scroll view keeps the other
+  /// direction. SwiftUI's `DragGesture` takes both and stops the scroll view.
+  struct AxisDrag: UIGestureRecognizerRepresentable {
+    let axis: Axis
+    var isEnabled = true
+    let changed: (_ translation: CGPoint, _ velocity: CGPoint) -> Void
+    let ended: () -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+      var axis = Axis.horizontal
+
+      func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+        guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
+        let velocity = pan.velocity(in: pan.view)
+        return axis == .vertical
+          ? abs(velocity.y) > abs(velocity.x) * 1.25 : abs(velocity.x) > abs(velocity.y) * 1.25
+      }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+      let pan = UIPanGestureRecognizer()
+      pan.maximumNumberOfTouches = 1
+      pan.delegate = context.coordinator
+      context.coordinator.axis = axis
+      pan.isEnabled = isEnabled
+      return pan
+    }
+
+    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
+      context.coordinator.axis = axis
+      pan.isEnabled = isEnabled
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+      switch pan.state {
+      case .began, .changed: changed(pan.translation(in: pan.view), pan.velocity(in: pan.view))
+      case .ended, .cancelled, .failed: ended()
+      default: break
+      }
+    }
+  }
+#endif
